@@ -1,0 +1,184 @@
+# CitadelOS 0.1 — single live ISO
+#
+# Arch Linux (systemd) base with the CachyOS x86_64 kernel and userspace
+# packages. Arch core/extra/multilib are the primary repositories; CachyOS
+# provides linux-cachyos and optimised extras. AUR, Gentoo, Fedora and RPM
+# Fusion are configured for `cit` inside the image through cit.conf.
+schema = 1
+
+[image]
+id = "citadelos"
+pretty_name = "CitadelOS"
+name = "CitadelOS"
+version = "0.1"
+arch = "x86_64"
+format = "iso"
+output = "out/CitadelOS-0.1-x86_64.iso"
+hostname = "citadel"
+homepage = "https://github.com/spazmatizm-bit/CitadelOS"
+logo = "citadelos-logo"
+distro = "arch"
+
+[base]
+libc = "glibc"
+init = "systemd"
+shell = "/bin/bash"
+
+[kernel]
+package = "linux-cachyos"
+cmdline = "loglevel=4 quiet console=tty0 console=ttyS0"
+
+[repos]
+"cachyos/cachyos" = { url = "https://mirror.cachyos.org/repo/x86_64/cachyos", type = "arch", priority = 30, distro = "cachyos" }
+"arch/core"       = { url = "https://geo.mirror.pkgbuild.com/core/os/x86_64", type = "arch", priority = 20, distro = "arch" }
+"arch/extra"      = { url = "https://geo.mirror.pkgbuild.com/extra/os/x86_64", type = "arch", priority = 15, distro = "arch" }
+"arch/multilib"   = { url = "https://geo.mirror.pkgbuild.com/multilib/os/x86_64", type = "arch", priority = 15, distro = "arch" }
+
+[packages]
+base = [
+    # Base system, systemd and networking.
+    "base",
+    "systemd",
+    "systemd-sysvcompat",
+    "dbus",
+    "networkmanager",
+    "iwd",
+    "wireguard-tools",
+    "openssh",
+    "sudo",
+    # Kernel and firmware (CachyOS kernel + Arch firmware).
+    "linux-cachyos",
+    "linux-firmware",
+    # Boot, storage and filesystem tools.
+    "grub",
+    "efibootmgr",
+    "os-prober",
+    "fuse3",
+    "ntfs-3g",
+    "dosfstools",
+    "e2fsprogs",
+    "btrfs-progs",
+    "xfsprogs",
+    "gptfdisk",
+    "parted",
+    "util-linux",
+    "kmod",
+    "mkinitcpio",
+    "mkinitcpio-busybox",
+    "dracut",
+    "zram-generator",
+    # Shell, archive and everyday tools.
+    "bash",
+    "iproute2",
+    "nano",
+    "vim",
+    "vim-runtime",
+    "fastfetch",
+    "pciutils",
+    "usbutils",
+    "lsof",
+    "psmisc",
+    "less",
+    "file",
+    "wget",
+    "curl",
+    "libarchive",
+    "openssl",
+    "tar",
+    "zstd",
+    "xz",
+    "gzip",
+    "bzip2",
+    "rsync",
+    "git",
+    "htop",
+    "btop",
+    "tmux",
+    "ripgrep",
+    "fzf",
+    "unzip",
+    "zip",
+    # System maintenance and desktop plumbing.
+    "squashfs-tools",
+    "mtools",
+    "man-db",
+    "man-pages",
+    "logrotate",
+    "chrony",
+    "cronie",
+    "acpid",
+    "tzdata",
+    "kbd",
+    "ca-certificates",
+    "iana-etc",
+    "polkit",
+    "accountsservice",
+    "udisks2",
+    "upower",
+]
+
+[users]
+default = "citadel"
+password = "0000"
+groups = ["wheel", "audio", "video", "network", "storage"]
+root_password = "0000"
+
+[locale]
+timezone = "UTC"
+keymap = "us"
+language = "en_US.UTF-8"
+
+[network]
+manager = "NetworkManager"
+
+[services]
+enable = ["NetworkManager", "sshd", "getty@tty1", "serial-getty@ttyS0"]
+
+[files]
+"/etc/profile" = "branding/profile"
+"/usr/share/citadel/logo.txt" = "branding/logo.txt"
+"/usr/share/icons/hicolor/512x512/apps/citadelos-logo.png" = "branding/citadelos-logo.png"
+"/usr/share/icons/hicolor/64x64/apps/citadelos-logo.png" = "branding/citadelos-logo-64.png"
+"/usr/share/pixmaps/citadelos-logo.png" = "branding/citadelos-logo.png"
+"/etc/fastfetch/config.jsonc" = "branding/fastfetch.jsonc"
+"/etc/systemd/system/getty@tty1.service.d/autologin.conf" = "branding/getty-autologin.conf"
+"/etc/cit.conf" = "cit.conf"
+"/root/.cit.conf" = "cit.conf"
+"/home/citadel/.cit.conf" = "cit.conf"
+"/usr/bin/cit-installer" = "../../scripts/cit-installer"
+"/usr/bin/setup-desktop" = "../../scripts/setup-desktop"
+"/usr/bin/cit" = "../../target/release/cit"
+"/usr/bin/cit-bootstrap" = "../../target/release/cit-bootstrap"
+"/usr/bin/cit-chroot" = "../../target/release/cit-chroot"
+"/usr/share/man/man1/cit-installer.1" = "../../man/cit-installer.1"
+"/usr/share/man/man1/setup-desktop.1" = "../../man/setup-desktop.1"
+"/usr/share/man/man1/cit.1" = "../../man/cit.1"
+"/usr/share/man/man1/cit-bootstrap.1" = "../../man/cit-bootstrap.1"
+"/usr/share/man/man1/cit-chroot.1" = "../../man/cit-chroot.1"
+"/usr/share/man/man1/cit-mk.1" = "../../man/cit-mk.1"
+"/root/rootfs.toml" = "rootfs.toml"
+"/home/citadel/rootfs.toml" = "rootfs.toml"
+
+[verify]
+required = [
+    "/usr/bin",
+    "/etc/os-release",
+    "/etc/passwd",
+    "/usr/lib/systemd/systemd",
+    "/sbin/init",
+    "/etc/fastfetch/config.jsonc",
+    "/usr/share/citadel/logo.txt",
+    "/usr/share/icons/hicolor/512x512/apps/citadelos-logo.png",
+    "/etc/systemd/system/getty@tty1.service.d/autologin.conf",
+    "/usr/bin/cit-installer",
+    "/usr/bin/setup-desktop",
+    "/usr/bin/cit",
+    "/usr/bin/cit-bootstrap",
+    "/usr/bin/cit-chroot",
+    "/usr/share/man/man1/cit-installer.1",
+    "/usr/share/man/man1/setup-desktop.1",
+    "/usr/share/man/man1/cit.1",
+    "/usr/share/man/man1/cit-bootstrap.1",
+    "/usr/share/man/man1/cit-chroot.1",
+    "/usr/share/man/man1/cit-mk.1",
+]

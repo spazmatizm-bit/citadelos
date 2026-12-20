@@ -1,0 +1,230 @@
+.TH CIT 1 "December 2026" "cit 0.2.0" "User Commands"
+.SH NAME
+cit \- Citadel Package Manager
+.SH SYNOPSIS
+.B cit
+[\fIOPTIONS\fR] \fICOMMAND\fR [\fIARGS\fR]
+.SH DESCRIPTION
+.B cit
+is a universal Linux package manager.  It reads Arch, Debian, RPM, XBPS and
+APK repositories, merges packages into the live host filesystem, and runs
+each format's native lifecycle hooks without relying on the host package
+manager.
+.PP
+The first run creates
+.IR /citadel ,
+including the package registry, cache, per-package metadata and backup
+directories.  Packages are installed at their normal system paths.  CIT keeps
+its own ownership registry and never writes to the host package database.
+.SH OPTIONS
+.TP
+.B \-x, \-\-experimental
+Enable experimental commands.  Currently this exposes
+.BR sinstall .
+.TP
+.B \-h, \-\-help
+Print help.
+.TP
+.B \-V, \-\-version
+Print the version.
+.SH COMMANDS
+.TP
+.B search \fIPATTERN\fR
+Search every enabled repository for a package name or substring.  Alias:
+.BR find .
+.TP
+.B install \fIPACKAGE\fR ... [\fIOPTIONS\fR]
+Install one or more binary packages or package groups.  Alias:
+.BR add .
+.RS
+.TP
+.B \-r, \-\-repo \fINAME\fR
+Force a repository, for example
+.IR arch/core .
+.TP
+.B \-\-deps \fIMODE\fR
+Dependency mode:
+.BR none ,
+.B shallow
+or
+.BR full .
+The default is
+.BR shallow .
+.TP
+.B \-y, \-\-noconfirm
+Do not ask for confirmation.  Repository and fuzzy-match prompts also
+use their default choice.
+.TP
+.B \-\-dry\-run
+Show what would be installed without changing anything.
+.TP
+.B \-t, \-\-tier \fIN\fR, \-\-alt
+Legacy flags accepted for compatibility and ignored.  Packages are always
+merged into the live host filesystem.
+.RE
+.TP
+.B remove \fIPACKAGE\fR [\fIOPTIONS\fR]
+Remove an installed package.  Aliases:
+.BR rm ,
+.BR uninstall .
+.RS
+.TP
+.B \-\-force
+Remove even when dependency checks fail.
+.TP
+.B \-y, \-\-noconfirm
+Do not ask for confirmation.  Repository and fuzzy-match prompts also
+use their default choice.
+.TP
+.B \-\-no\-deps
+Do not remove orphaned dependencies.
+.RE
+.TP
+.B upgrade \fIPACKAGE\fR [\fI\-y\fR]
+Upgrade one package.  Alias:
+.BR up .
+.TP
+.B update [\fI\-y\fR]
+Upgrade every installed package.
+.TP
+.B list
+List installed packages.  Alias:
+.BR ls .
+.TP
+.B count
+Print only the number of installed packages, one integer and no other output.
+This is intended for scripts and for the fastfetch command module.
+.TP
+.B refresh\-repos [\fI\-r NAME\fR] [\fI\-f\fR]
+Refresh repository metadata caches.
+.RS
+.TP
+.B \-r, \-\-repo \fINAME\fR
+Refresh only one repository.
+.TP
+.B \-f, \-\-force
+Ignore cache freshness checks.
+.RE
+.TP
+.B registry\-rebuild
+Rebuild the package registry from the package trees on disk.
+.TP
+.B doctor [\fI\-\-show\fR]
+Check system integrity and report problems.
+.TP
+.B news [\fIPACKAGE\fR] [\fI\-t TIER\fR] [\fI\-n LIMIT\fR]
+Show recent package activity.
+.TP
+.B essential \fIACTION\fR
+Manage the essential-package set.
+.RS
+.TP
+.B essential list
+List essential packages.
+.TP
+.B essential add \fIPACKAGE\fR [\fI\-t TIER\fR]
+Mark a package as essential.
+.TP
+.B essential remove \fIPACKAGE\fR
+Remove a package from the essential set.
+.RE
+.TP
+.B build [\fI\-\-dir DIR\fR] [\fI\-\-manifest FILE\fR] [\fI\-o FILE\fR]
+Build a
+.B .citpkg
+archive from a directory.
+.TP
+.B build\-init \fINAME\fR
+Create a new
+.B .citpkg
+template.
+.TP
+.B autoremove [\fI\-y\fR]
+Remove orphaned auto-installed dependencies.
+.TP
+.B clean [\fI\-\-all\fR]
+Clean package and repository caches.  With
+.BR \-\-all ,
+remove repository and source-build caches as well as downloads.
+.TP
+.B fix
+Repair interrupted transactions and stale state.
+.TP
+.B generate\-conf
+Write a default configuration file to
+.IR ~/.cit.conf .
+.TP
+.B sinstall \fIPACKAGE\fR [\fIOPTIONS\fR]
+Build and install from source.  This command is experimental and requires
+.BR \-x .
+Aliases:
+.BR sinstal ,
+.BR source\-install .
+It accepts an ebuild, a PKGBUILD, a source directory, or a package name from a
+source repository.  Run
+.B cit \-x sinstall \-\-help
+for the full option list.
+.SH HOST INSTALLATION
+Packages are extracted into a staging tree and merged into the live root
+filesystem.  Every destination is checked before anything is written; files
+owned by another package abort the transaction, and existing files are backed
+up under
+.IR /citadel/backups/alt/ .
+.PP
+Removal deletes only the paths recorded in the registry and restores any
+backups of overwritten host files.  Hooks and dependency metadata are stored
+under
+.IR /citadel/alt/ .
+Upgrades update host-merged packages in place and roll back if the merge fails.
+.PP
+Legacy packages from older
+.IR /citadel/tN
+trees remain visible to
+.BR list ,
+.B remove
+and
+.BR doctor ,
+but new installs never create tier trees.
+.SH FILES
+.TP
+.I ~/.cit.conf
+Repository and source configuration.
+.TP
+.I /citadel/registry/packages.db
+Append-only package registry.
+.TP
+.I /citadel/registry/files.db
+Append-only file ownership registry.
+.TP
+.I /citadel/registry/journal.jsonl
+Transaction journal.
+.TP
+.I /citadel/alt/
+Per-package hooks and dependency metadata.
+.TP
+.I /citadel/backups/alt/
+Backups of overwritten host files.
+.TP
+.I /citadel/cache/repos/
+Cached repository metadata.
+.TP
+.I /citadel/cache/cit-mk-packages/
+Package cache shared with
+.BR cit\-mk .
+.SH EXAMPLES
+.EX
+cit search firefox
+cit install firefox
+cit install ripgrep
+cit list
+cit count
+cit update
+cit remove firefox
+cit -x sinstall hello
+cit doctor
+.EE
+.SH SEE ALSO
+.BR cit\-bootstrap (1),
+.BR cit\-chroot (1),
+.BR cit\-mk (1),
+.BR fastfetch (1)

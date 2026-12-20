@@ -1,0 +1,148 @@
+.TH CIT-CHROOT 1 "December 2026" "cit-chroot 0.2.0" "System Administration"
+.SH NAME
+cit-chroot \- configure a bootstrapped CitadelOS root and install its bootloader
+.SH SYNOPSIS
+.B cit-chroot
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B cit-chroot
+is the second stage of the two-stage CitadelOS installer.  It reads the state
+written by
+.BR cit-bootstrap (1),
+writes system configuration and
+.IR /etc/fstab ,
+creates users, builds the initramfs, installs the bootloader, optionally
+enrolls Secure Boot keys with
+.BR sbctl ,
+and enables systemd services (or legacy runit services on non-systemd
+specs).
+.PP
+The target is normally left mounted.  Pass
+.B \-\-unmount
+to unmount it and close LUKS/LVM when finished.
+.PP
+GRUB needs a target disk, supplied through the bootstrap state or
+.BR \-\-disk .
+systemd-boot and rEFInd can work from the already-mounted ESP.
+Run as root.
+.SH OPTIONS
+.SS State and target
+.TP
+.B \-\-target \fIPATH\fR
+Mounted target directory (default: the path recorded by
+.BR cit-bootstrap ,
+or
+.IR /mnt ).
+.TP
+.B \-\-state \fIFILE\fR
+Explicit install state file (default:
+.I <target>/etc/citstrap/install.toml
+or a discovered cache copy).
+.TP
+.B \-\-spec \fIFILE\fR
+Fallback spec when no install state exists.
+.TP
+.B \-\-cache \fIPATH\fR
+Journal and cache directory (default:
+.IR /var/cache/citstrap ).
+.SS Configuration overrides
+.TP
+.B \-\-disk \fIDEVICE\fR
+Boot disk used for GRUB when it was not recorded by
+.BR cit-bootstrap .
+.TP
+.B \-\-bootloader \fINAME\fR
+Override the bootloader:
+.BR grub ,
+.BR systemd\-boot
+or
+.BR refind .
+.TP
+.B \-\-secure\-boot
+Enroll Secure Boot keys and sign the boot chain with
+.BR sbctl .
+.TP
+.B \-\-service \fISERVICE\fR
+Add a systemd unit (or legacy runit service) to enable.  Repeatable.
+.TP
+.B \-\-kernel \fIPACKAGE\fR
+Override the kernel package name.
+.TP
+.B \-\-root\-password \fIPASSWORD\fR
+.TQ
+.B \-\-user\-password \fIPASSWORD\fR
+Override credentials.
+.TP
+.B \-\-fs \fIFILESYSTEM\fR
+Override the root filesystem type used for hooks and fstab options.
+.TP
+.B \-\-encrypt
+.TQ
+.B \-\-luks\-key \fIPATH\fR
+Record LUKS2 initramfs support or provide the key file.
+.TP
+.B \-\-lvm
+Enable LVM initramfs hooks.
+.TP
+.B \-\-btrfs\-subvolumes
+Enable Btrfs subvolume fstab entries and root flags.
+.TP
+.B \-\-bios, \-\-uefi
+Override firmware mode.
+.SS Control
+.TP
+.B \-\-mount
+Re-open LUKS/LVM and mount the target using the recorded storage plan when
+it is not currently mounted.
+.TP
+.B \-\-unmount
+Unmount the target and close LUKS/LVM after configuration.
+.TP
+.B \-\-shell
+Open an interactive shell inside the mounted target instead of configuring
+it.
+.TP
+.B \-\-dry\-run
+Show what would be done without changing the target.
+.TP
+.B \-\-resume
+Resume configuration from the chroot journal.
+.TP
+.B \-\-print\-plan
+Print the resolved chroot plan and exit.
+.TP
+.B \-y, \-\-yes
+Never prompt.
+.SH FILES
+.TP
+.I <target>/etc/citstrap/install.toml
+Install state written by
+.BR cit-bootstrap (1).
+.TP
+.I /var/cache/citstrap/chroot.log
+Human-readable chroot journal.
+.TP
+.I /var/cache/citstrap/chroot-state.json
+Chroot step checkpoints.
+.SH EXAMPLES
+Finish a guided bootstrap:
+.EX
+sudo cit-bootstrap --disk /dev/nvme0n1 --uefi --encrypt --lvm \\
+    --fs btrfs --btrfs-subvolumes --swap file:4096 --unmount
+sudo cit-chroot --target /mnt --mount
+.EE
+Configure an already-mounted target with systemd-boot:
+.EX
+sudo cit-chroot --target /mnt --bootloader systemd-boot
+.EE
+Rescue shell in the target:
+.EX
+sudo cit-chroot --target /mnt --shell
+.EE
+.SH SEE ALSO
+.BR cit\-bootstrap (1),
+.BR cit (1),
+.BR cit\-mk (1),
+.BR cryptsetup (8),
+.BR grub\-install (8),
+.BR sbctl (8)

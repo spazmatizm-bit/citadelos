@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>setup-desktop(1) — CitadelOS</title>
+  <meta name="description" content="Install LXQt, XFCE4 or Openbox on an existing CitadelOS system with cit and enable the display manager with systemd.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#name">NAME</a></li>
+              <li><a href="#synopsis">SYNOPSIS</a></li>
+              <li><a href="#description">DESCRIPTION</a></li>
+              <li><a href="#options">OPTIONS</a></li>
+              <li><a href="#desktop-sets">DESKTOP SETS</a></li>
+              <li><a href="#installation-flow">INSTALLATION FLOW</a></li>
+              <li><a href="#examples">EXAMPLES</a></li>
+              <li><a href="#see-also">SEE ALSO</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> <a href="cit.html">Manuals</a> <span aria-hidden="true">/</span> setup-desktop(1)</span>
+          </div>
+        </div>
+
+        <article class="doc-article man-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual page</p>
+            <h1>setup-desktop(1)</h1>
+            <p class="handbook-lede">Install LXQt, XFCE4 or Openbox on an existing CitadelOS system with cit and enable the display manager with systemd.</p>
+          </header>
+
+<h2>NAME
+<span id="name"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">setup-desktop -
+install a desktop environment on an existing CitadelOS
+system</p>
+
+<h2>SYNOPSIS
+<span id="synopsis"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>setup-desktop</b>
+[<i>OPTIONS</i>]</p>
+
+<h2>DESCRIPTION
+<span id="description"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>setup-desktop</b>
+is a small shell script, in the spirit of Alpine&rsquo;s
+<b>setup-desktop</b> and FreeBSD desktop installers, that
+adds a desktop environment to a system CitadelOS has already
+installed. It presents a numbered menu for the desktop set
+and display manager, installs the packages with
+<b>cit</b>(1) into the root filesystem, and enables the
+display manager as a systemd service (legacy runit images
+link it under <i>/etc/runit/runsvdir/default</i>).</p>
+
+<p style="margin-left:6%; margin-top: 1em">Because every
+package is installed through <b>cit</b>, the desktop shares
+the same repository configuration, verification and registry
+as the rest of the system. Run as root, usually from a text
+console or over SSH on a system installed with the minimal
+profile or a custom package list.</p>
+
+<h2>OPTIONS
+<span id="options"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Options are
+optional presets; interactive use needs no options. <b><br>
+--list</b></p>
+
+<p style="margin-left:15%;">List the available desktop sets
+and their default display managers, then exit.</p>
+
+<p style="margin-left:6%;"><b>--desktop</b> <i>NAME</i></p>
+
+<p style="margin-left:15%;">Preselect a desktop set instead
+of showing the desktop menu: <b>lxqt</b>, <b>xfce4</b> or
+<b>openbox</b>.</p>
+
+<p style="margin-left:6%;"><b>--display-manager</b>
+<i>NAME</i></p>
+
+<p style="margin-left:15%;">Preselect the display manager
+service: <b>sddm</b> or <b>lightdm</b>. By default LXQt and
+Openbox use SDDM and XFCE4 uses LightDM.</p>
+
+<p style="margin-left:6%;"><b>--no-service</b></p>
+
+<p style="margin-left:15%;">Do not enable a display manager
+service.</p>
+
+<p style="margin-left:6%;"><b>--dry-run</b></p>
+
+<p style="margin-left:15%;">Print the exact <b>cit
+install</b> and service-enable commands without changing the
+system.</p>
+
+<p style="margin-left:6%;"><b>-y</b>,
+<b>--noconfirm</b></p>
+
+<p style="margin-left:15%;">Skip the final confirmation
+prompt. Combine with <b>--desktop</b> for a non-interactive
+install.</p>
+
+<p style="margin-left:6%;"><b>-h, --help</b></p>
+
+<p style="margin-left:15%;">Show usage information.</p>
+
+<h2>DESKTOP SETS
+<span id="desktop-sets"></span>
+</h2>
+
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>lxqt</b></p></td>
+<td width="2%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em">The LXQt desktop set: LXQt with
+Openbox, SDDM, Firefox, kitty, Thunar, audio, fonts, CLI
+tools and applications.</p></td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>xfce4</b></p></td>
+<td width="2%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em">XFCE4 with the goodies
+collection, terminal, PulseAudio plugin, LightDM and
+Firefox, plus audio, fonts and the common tools.</p></td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>openbox</b></p>
+
+<p style="margin-left:15%;">A minimal Openbox session with
+tint2, lxpanel, kitty and Firefox.</p>
+
+<h2>INSTALLATION FLOW
+<span id="installation-flow"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">After the menu,
+the script batches the selected package names and runs: <br>
+cit install <i>PACKAGE</i> ... -y --deps full <br>
+for each batch. Package groups such as <b>xfce4</b> and
+<b>xfce4-goodies</b> are expanded automatically. The
+packages merge into <i>/</i>. On systemd systems the display
+manager unit ships with the display manager package itself.
+Legacy runit images get the companion package
+(<b>sddm-runit</b> or <b>lightdm-runit</b>) and
+<b>lightdm-gtk-greeter</b> for LightDM automatically.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Finally the
+display manager is enabled with <b>systemctl</b>(1): <br>
+systemctl enable <i>DM</i>.service <br>
+On legacy runit images the equivalent link is created under
+<i>/etc/runit/runsvdir/default</i> instead: <br>
+mkdir -p /etc/runit/runsvdir/default <br>
+ln -s /etc/runit/sv/<i>DM</i>
+/etc/runit/runsvdir/default/<i>DM</i> <br>
+An existing link is replaced; a real directory is never
+removed. Start the service immediately with
+<b>systemctl</b>(1) or reboot: <br>
+sudo systemctl start sddm.service <br>
+On a legacy runit image use <b>sv</b>(8) instead: <br>
+sudo sv start sddm</p>
+
+<h2>EXAMPLES
+<span id="examples"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Choose a desktop
+from the numbered menu: <br>
+sudo setup-desktop <br>
+Install XFCE4 non-interactively and enable LightDM: <br>
+sudo setup-desktop --desktop xfce4 --display-manager lightdm
+-y <br>
+Inspect the generated commands: <br>
+setup-desktop --list <br>
+setup-desktop --desktop lxqt --dry-run</p>
+
+<h2>SEE ALSO
+<span id="see-also"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit</b>(1),
+<b>cit-installer</b>(1), <b>cit-bootstrap</b>(1),
+<b>cit-chroot</b>(1), <b>cit-mk</b>(1)</p>
+<hr>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>

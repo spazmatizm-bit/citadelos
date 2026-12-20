@@ -1,0 +1,9 @@
+/target
+/cit-mk/target
+*.citpkg
+*.citpkg.tmp
+/out/
+/cit-mk/out/
+/.tmpbuild/
+*.qcow2
+*.iso

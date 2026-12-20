@@ -1,0 +1,89 @@
+.TH CIT-MK 1 "December 2026" "cit-mk 0.2.0" "User Commands"
+.SH NAME
+cit\-mk \- CitadelOS package and image tooling
+.SH SYNOPSIS
+.B cit\-mk
+\fICOMMAND\fR [\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B cit\-mk
+builds package metadata and composes root filesystems or bootable ISO images
+from declarative image specifications.  It does not reimplement package builds;
+those remain in
+.B cit build
+and
+.BR cit \-x sinstall .
+.SH COMMANDS
+.TP
+.B manifest \-\-repo \fIDIR\fR
+Rebuild CITPKG manifests (file lists, hashes and metadata).
+.TP
+.B index \-\-repo \fIDIR\fR
+Generate
+.I index.toml
+from the packages in a repository.
+.TP
+.B verify \-\-repo \fIDIR\fR
+Verify package integrity and index consistency.
+.TP
+.B lint \-\-repo \fIDIR\fR
+Check repository policy: dependencies, conflicts, files and metadata.
+.TP
+.B iso \-\-spec \fIFILE\fR [\fIOPTIONS\fR]
+Build a rootfs or bootable ISO from an image spec.
+.I [image] logo
+sets the
+.B LOGO=
+icon name in
+.IR /etc/os-release ;
+matching icon files belong in the hicolor theme and pixmaps.
+.RS
+.TP
+.B \-\-spec \fIFILE\fR
+Image specification in TOML.
+.TP
+.B \-\-check
+Resolve and validate only; write nothing.
+.TP
+.B \-\-lock \fIFILE\fR
+Write a lockfile containing exact package versions and hashes.
+.TP
+.B \-\-locked
+Verify resolution against the lockfile instead of writing one.
+.TP
+.B \-\-force
+Replace an existing output path.
+.TP
+.B \-\-output \fIPATH\fR
+Override the output path from the spec.
+.TP
+.B \-j, \-\-jobs \fIN\fR
+Number of parallel download jobs.
+.RE
+.SH FILES
+.TP
+.I cit\-mk/examples/citadelos.toml
+Canonical CitadelOS 0.1 live ISO specification (Arch + systemd + CachyOS).
+.TP
+.I cit\-mk/examples/rootfs.toml
+Installed CitadelOS target root specification.
+.TP
+.I cit\-mk/examples/*.toml
+Additional example specifications and assets.
+.TP
+.I /citadel/cache/cit\-mk\-packages/
+Package cache shared with
+.BR cit (1).
+.SH EXAMPLES
+.EX
+cit\-mk manifest --repo ~/Documents/CitadelOS/citadelrepo/core
+cit\-mk index --repo ~/Documents/CitadelOS/citadelrepo/core
+cit\-mk verify --repo ~/Documents/CitadelOS/citadelrepo/core
+cit\-mk lint --repo ~/Documents/CitadelOS/citadelrepo/core
+cit\-mk iso --spec cit\-mk/examples/citadelos.toml --check
+cit\-mk iso --spec cit\-mk/examples/citadelos.toml --lock citadelos.lock
+.EE
+.SH SEE ALSO
+.BR cit (1),
+.BR cit\-bootstrap (1),
+.BR cit\-chroot (1),
+.BR setup\-desktop (1)

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cit-bootstrap(1) — CitadelOS</title>
+  <meta name="description" content="First installer stage: storage plan, package download and verification, extraction, fstab and install state.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#name">NAME</a></li>
+              <li><a href="#synopsis">SYNOPSIS</a></li>
+              <li><a href="#description">DESCRIPTION</a></li>
+              <li><a href="#options">OPTIONS</a></li>
+              <li><a href="#files">FILES</a></li>
+              <li><a href="#environment">ENVIRONMENT</a></li>
+              <li><a href="#examples">EXAMPLES</a></li>
+              <li><a href="#see-also">SEE ALSO</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> <a href="cit.html">Manuals</a> <span aria-hidden="true">/</span> cit-bootstrap(1)</span>
+          </div>
+        </div>
+
+        <article class="doc-article man-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual page</p>
+            <h1>cit-bootstrap(1)</h1>
+            <p class="handbook-lede">First installer stage: storage plan, package download and verification, extraction, fstab and install state.</p>
+          </header>
+
+<h2>NAME
+<span id="name"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit-bootstrap -
+create or mount a target and install the base CitadelOS
+root</p>
+
+<h2>SYNOPSIS
+<span id="synopsis"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-bootstrap</b>
+[<i>OPTIONS</i>]</p>
+
+<h2>DESCRIPTION
+<span id="description"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-bootstrap</b>
+is the first stage of the two-stage CitadelOS installer. It
+validates the host tools, resolves and downloads the
+complete package closure, optionally
+partitions/formats/mounts a disk, extracts packages into the
+target, writes <i>/etc/fstab</i> and records the install
+state for <b>cit-chroot</b>(1).</p>
+
+<p style="margin-left:6%; margin-top: 1em">Packages are
+resolved and downloaded before any disk is touched, so a
+failed download cannot leave a machine without a system.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The default
+install targets Arch Linux with systemd and the CachyOS
+<i>x86_64</i> repository; the default kernel is
+<i>linux-cachyos</i>.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Two target modes
+are supported: <b><br>
+--disk</b> <i>DEVICE</i></p>
+
+<p style="margin-left:15%;">Guided storage mode. The disk
+is partitioned (GPT), encrypted/LVM layers are created when
+requested, filesystems are formatted, and the result is
+mounted at <i>--target</i>.</p>
+
+<p style="margin-left:6%;"><b>--target</b> <i>PATH</i></p>
+
+<p style="margin-left:15%;">Manual (pacstrap-style) mode,
+when <b>--disk</b> is omitted. The filesystem must already
+be mounted at <i>PATH</i>; partitioning, formatting and
+mounting are left untouched. This is also available
+explicitly as <b>--no-storage</b>.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Run as root.
+With no storage arguments and a terminal, a guided
+full-screen wizard opens unless <b>--yes</b> or a
+non-interactive mode was selected.</p>
+
+<h2>OPTIONS
+<span id="options"></span>
+</h2>
+
+
+<h3>Source and target
+<span id="source-and-target"></span>
+</h3>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--spec</b>
+<i>FILE</i></p>
+
+<p style="margin-left:15%;">Read an install spec. Both the
+native schema-2 format and the legacy image spec used by
+<b>cit-mk</b>(1) (for example
+<i>cit-mk/examples/rootfs.toml</i>) are understood.</p>
+
+<p style="margin-left:6%;"><b>-d, --disk</b>
+<i>DEVICE</i></p>
+
+<p style="margin-left:15%;">Guided-install block device,
+for example <i>/dev/nvme0n1</i>.</p>
+
+<p style="margin-left:6%;"><b>--target</b> <i>PATH</i></p>
+
+<p style="margin-left:15%;">Installation mount point
+(default: <i>/mnt</i>). When <b>--disk</b> is not given, the
+path must already be mounted.</p>
+
+<p style="margin-left:6%;"><b>--no-storage</b></p>
+
+<p style="margin-left:15%;">Do not partition, format or
+mount; require an already-mounted target. Conflicts with
+<b>--disk</b>.</p>
+
+<p style="margin-left:6%;"><b>--cache</b> <i>PATH</i></p>
+
+<p style="margin-left:15%;">Package cache and journal
+directory (default: <i>/var/cache/citstrap</i>).</p>
+
+<p style="margin-left:6%;"><b>--list-disks</b></p>
+
+<p style="margin-left:15%;">List installable block devices
+and exit.</p>
+
+<p style="margin-left:6%;"><b>--print-plan</b></p>
+
+<p style="margin-left:15%;">Print the resolved storage
+commands and package roots, then exit without touching the
+disk.</p>
+
+<h3>Storage
+<span id="storage"></span>
+</h3>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--fs</b>
+<i>FILESYSTEM</i></p>
+
+<p style="margin-left:15%;">Root filesystem: <b>ext4</b>,
+<b>btrfs</b> or <b>xfs</b>. The default is <b>ext4</b>.</p>
+
+<p style="margin-left:6%;"><b>--encrypt</b></p>
+
+<p style="margin-left:15%;">Encrypt the root partition with
+LUKS2. Without <b>--luks-key</b> the passphrase is read from
+<b>CITSTRAP_LUKS_PASSPHRASE</b> or prompted for.</p>
+
+<p style="margin-left:6%;"><b>--luks-key</b>
+<i>PATH</i></p>
+
+<p style="margin-left:15%;">Key file used to unlock
+LUKS2.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p><b>--lvm</b></p></td>
+<td width="2%"></td>
+<td width="85%">
+
+
+<p>Create an LVM volume group named <b>citadel</b> and a
+<b>root</b> logical volume inside the encrypted (or plain)
+root partition.</p></td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>--btrfs-subvolumes</b></p>
+
+<p style="margin-left:15%;">Create <b>@</b>, <b>@home</b>,
+<b>@log</b> and <b>@snapshots</b> on a Btrfs root and mount
+them at their usual paths.</p>
+
+<p style="margin-left:6%;"><b>--swap</b>
+<i>KIND[MIB</i>]</p>
+
+<p style="margin-left:15%;">Swap configuration:
+<b>none</b>, <b>file</b>, <b>partition</b> or <b>zram</b>.
+An optional size in MiB follows a colon, for example
+<b>file:4096</b>.</p>
+
+<p style="margin-left:6%;"><b>--bios</b></p>
+
+<p style="margin-left:15%;">Force a BIOS/legacy layout.</p>
+
+<p style="margin-left:6%;"><b>--uefi</b></p>
+
+<p style="margin-left:15%;">Force a UEFI layout.</p>
+
+<p style="margin-left:6%;"><b>--allow-removable</b></p>
+
+<p style="margin-left:15%;">Permit installation to
+removable media.</p>
+
+<p style="margin-left:6%;"><b>--dualboot</b></p>
+
+<p style="margin-left:15%;">Install alongside an existing
+OS instead of wiping the disk. Existing partitions are left
+untouched and new partitions are appended in unallocated
+space with <b>sfdisk</b>(8). An existing EFI System
+Partition is reused without formatting; the shared ESP is
+mounted at <i>/boot/efi</i> and kernels stay on the
+CitadelOS root filesystem at <i>/boot</i>. GRUB is required,
+and <b>os-prober</b> is installed and enabled to keep the
+existing OS in the boot menu. Encryption, LVM and Secure
+Boot enrollment are not supported in this mode.</p>
+
+<p style="margin-left:6%;"><b>--esp</b>
+<i>PARTITION</i></p>
+
+<p style="margin-left:15%;">Existing ESP to reuse in
+dual-boot mode; by default it is auto-detected on the target
+disk, or a new ESP is allocated when none exists.</p>
+
+<p style="margin-left:6%;"><b>--root-partition</b>
+<i>PARTITION</i></p>
+
+<p style="margin-left:15%;">Existing partition to format
+and use as the dual-boot root instead of allocating a new
+root partition in unallocated space.</p>
+
+<p style="margin-left:6%;"><b>--root-size</b>
+<i>MIB</i></p>
+
+<p style="margin-left:15%;">Size in MiB for a new dual-boot
+root partition (minimum 8192). The default uses all
+remaining space in the selected free region.</p>
+
+<p style="margin-left:6%;"><b>--unmount</b></p>
+
+<p style="margin-left:15%;">Unmount the target and close
+LUKS/LVM after bootstrapping; useful for a separate chroot
+stage.</p>
+
+<h3>Packages and identity
+<span id="packages-and-identity"></span>
+</h3>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--profile</b>
+<i>NAME</i></p>
+
+<p style="margin-left:15%;">Installation profile:
+<b>minimal</b>, <b>desktop</b> (KDE Plasma) or
+<b>custom</b>.</p>
+
+<p style="margin-left:6%;"><b>--package</b>
+<i>PACKAGE</i></p>
+
+<p style="margin-left:15%;">Add an explicit package.
+Repeatable; comma-separated names are accepted.</p>
+
+<p style="margin-left:6%;"><b>--service</b>
+<i>SERVICE</i></p>
+
+<p style="margin-left:15%;">Record a systemd unit to enable
+during <b>cit-chroot</b> (or a runit service on legacy
+specs). Repeatable.</p>
+
+<p style="margin-left:6%;"><b>--bootloader</b>
+<i>NAME</i></p>
+
+<p style="margin-left:15%;"><b>grub</b>,
+<b>systemd-boot</b> or <b>refind</b>. The default is
+<b>grub</b>.</p>
+
+<p style="margin-left:6%;"><b>--secure-boot</b></p>
+
+<p style="margin-left:15%;">Record Secure Boot
+enrollment/signing for <b>cit-chroot</b>.</p>
+
+<p style="margin-left:6%;"><b>--repos</b>
+<i>NAME,NAME</i></p>
+
+<p style="margin-left:15%;">Replace the spec repositories
+with repositories from the spec defaults or
+<i>/etc/cit.conf</i>.</p>
+
+<p style="margin-left:6%;"><b>--mirror</b> <i>URL</i></p>
+
+<p style="margin-left:15%;">Extra package mirror tried
+after the repository URL. Repeatable.</p>
+
+<p style="margin-left:6%;"><b>--offline</b></p>
+
+<p style="margin-left:15%;">Resolve and install only from
+on-disk repository and package caches.</p>
+
+<p style="margin-left:6%;"><b>--jobs</b> <i>N</i></p>
+
+<p style="margin-left:15%;">Parallel package downloads.</p>
+
+<p style="margin-left:6%;"><b>--hostname, --username,
+--root-password, --user-password <br>
+--timezone, --locale, --keymap, --init, --kernel</b></p>
+
+<p style="margin-left:15%;">Store system identity and init
+settings in the install state.</p>
+
+<h3>Control
+<span id="control"></span>
+</h3>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--resume</b></p>
+
+<p style="margin-left:15%;">Resume an interrupted bootstrap
+from its journal.</p>
+
+<p style="margin-left:6%;"><b>--dry-run</b></p>
+
+<p style="margin-left:15%;">Resolve and print every command
+without changing the target or disk.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p><b>--tui</b></p></td>
+<td width="2%"></td>
+<td width="83%">
+
+
+<p>Force the full-screen wizard even when other options are
+supplied.</p> </td>
+<td width="2%">
+</td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>-y, --yes</b></p>
+
+<p style="margin-left:15%;">Never prompt.</p>
+
+<h2>FILES
+<span id="files"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>&lt;target&gt;/etc/citstrap/install.toml</i></p>
+
+<p style="margin-left:15%;">Install state read by
+<b>cit-chroot</b>(1).</p>
+
+
+<p style="margin-left:6%;"><i>/var/cache/citstrap/install.log</i></p>
+
+<p style="margin-left:15%;">Human-readable bootstrap
+journal.</p>
+
+
+<p style="margin-left:6%;"><i>/var/cache/citstrap/install-state.json</i></p>
+
+<p style="margin-left:15%;">Bootstrap step checkpoints.</p>
+
+<h2>ENVIRONMENT
+<span id="environment"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>CITSTRAP_LUKS_PASSPHRASE</b></p>
+
+<p style="margin-left:15%;">LUKS2 passphrase used for
+<b>--encrypt</b> in unattended mode. Kept out of process
+arguments.</p>
+
+<p style="margin-left:6%;"><b>CIT_OFFLINE</b></p>
+
+<p style="margin-left:15%;">Set automatically by
+<b>--offline</b>.</p>
+
+<h2>EXAMPLES
+<span id="examples"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Guided encrypted
+UEFI bootstrap: <br>
+sudo cit-bootstrap --disk /dev/nvme0n1 --uefi --encrypt
+--lvm \ <br>
+--fs btrfs --btrfs-subvolumes --swap file:4096 \ <br>
+--profile minimal --username citadel --unmount <br>
+sudo cit-chroot --target /mnt <br>
+Pacstrap-style install into an already-mounted target: <br>
+mount /dev/sda3 /mnt <br>
+mount /dev/sda1 /mnt/boot <br>
+sudo cit-bootstrap --target /mnt --profile minimal <br>
+sudo cit-chroot --target /mnt --bootloader systemd-boot <br>
+Inspect the plan without touching a disk: <br>
+cit-bootstrap --print-plan --spec
+cit-mk/examples/rootfs.toml \ <br>
+--disk /dev/sda --bios <br>
+Install alongside an existing OS by appending CitadelOS
+partitions in free space: <br>
+sudo cit-bootstrap --disk /dev/nvme0n1 --dualboot --uefi \
+<br>
+--profile minimal --username citadel --unmount <br>
+sudo cit-chroot --target /mnt --mount</p>
+
+<h2>SEE ALSO
+<span id="see-also"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-chroot</b>(1),
+<b>cit</b>(1), <b>cit-mk</b>(1)</p>
+<hr>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>

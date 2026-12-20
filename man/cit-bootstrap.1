@@ -1,0 +1,278 @@
+.TH CIT-BOOTSTRAP 1 "December 2026" "cit-bootstrap 0.2.0" "System Administration"
+.SH NAME
+cit-bootstrap \- create or mount a target and install the base CitadelOS root
+.SH SYNOPSIS
+.B cit-bootstrap
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B cit-bootstrap
+is the first stage of the two-stage CitadelOS installer.  It validates the
+host tools, resolves and downloads the complete package closure, optionally
+partitions/formats/mounts a disk, extracts packages into the target, writes
+.I /etc/fstab
+and records the install state for
+.BR cit-chroot (1).
+.PP
+Packages are resolved and downloaded before any disk is touched, so a failed
+download cannot leave a machine without a system.
+.PP
+The default install targets Arch Linux with systemd and the CachyOS
+.I x86_64
+repository; the default kernel is
+.IR linux-cachyos .
+.PP
+Two target modes are supported:
+.TP
+.B \-\-disk \fIDEVICE\fR
+Guided storage mode.  The disk is partitioned (GPT), encrypted/LVM layers are
+created when requested, filesystems are formatted, and the result is mounted
+at
+.IR \-\-target .
+.TP
+.B \-\-target \fIPATH\fR
+Manual (pacstrap-style) mode, when
+.B \-\-disk
+is omitted.  The filesystem must already be mounted at
+.IR PATH ;
+partitioning, formatting and mounting are left untouched.  This is also
+available explicitly as
+.BR \-\-no-storage .
+.PP
+Run as root.  With no storage arguments and a terminal, a guided full-screen
+wizard opens unless
+.BR \-\-yes
+or a non-interactive mode was selected.
+.SH OPTIONS
+.SS Source and target
+.TP
+.B \-\-spec \fIFILE\fR
+Read an install spec.  Both the native schema-2 format and the legacy image
+spec used by
+.BR cit-mk (1)
+(for example
+.IR cit-mk/examples/rootfs.toml )
+are understood.
+.TP
+.B \-d, \-\-disk \fIDEVICE\fR
+Guided-install block device, for example
+.IR /dev/nvme0n1 .
+.TP
+.B \-\-target \fIPATH\fR
+Installation mount point (default:
+.IR /mnt ).
+When
+.B \-\-disk
+is not given, the path must already be mounted.
+.TP
+.B \-\-no-storage
+Do not partition, format or mount; require an already-mounted target.
+Conflicts with
+.BR \-\-disk .
+.TP
+.B \-\-cache \fIPATH\fR
+Package cache and journal directory (default:
+.IR /var/cache/citstrap ).
+.TP
+.B \-\-list\-disks
+List installable block devices and exit.
+.TP
+.B \-\-print\-plan
+Print the resolved storage commands and package roots, then exit without
+touching the disk.
+.SS Storage
+.TP
+.B \-\-fs \fIFILESYSTEM\fR
+Root filesystem:
+.BR ext4 ,
+.B btrfs
+or
+.BR xfs .
+The default is
+.BR ext4 .
+.TP
+.B \-\-encrypt
+Encrypt the root partition with LUKS2.  Without
+.B \-\-luks\-key
+the passphrase is read from
+.B CITSTRAP_LUKS_PASSPHRASE
+or prompted for.
+.TP
+.B \-\-luks\-key \fIPATH\fR
+Key file used to unlock LUKS2.
+.TP
+.B \-\-lvm
+Create an LVM volume group named
+.B citadel
+and a
+.B root
+logical volume inside the encrypted (or plain) root partition.
+.TP
+.B \-\-btrfs\-subvolumes
+Create
+.BR @ ,
+.BR @home ,
+.B @log
+and
+.B @snapshots
+on a Btrfs root and mount them at their usual paths.
+.TP
+.B \-\-swap \fIKIND[\fIMIB\fR]
+Swap configuration:
+.BR none ,
+.BR file ,
+.B partition
+or
+.BR zram .
+An optional size in MiB follows a colon, for example
+.BR file:4096 .
+.TP
+.B \-\-bios
+Force a BIOS/legacy layout.
+.TP
+.B \-\-uefi
+Force a UEFI layout.
+.TP
+.B \-\-allow\-removable
+Permit installation to removable media.
+.TP
+.B \-\-dualboot
+Install alongside an existing OS instead of wiping the disk.  Existing
+partitions are left untouched and new partitions are appended in unallocated
+space with
+.BR sfdisk (8).
+An existing EFI System Partition is reused without formatting; the shared ESP
+is mounted at
+.I /boot/efi
+and kernels stay on the CitadelOS root filesystem at
+.IR /boot .
+GRUB is required, and
+.B os-prober
+is installed and enabled to keep the existing OS in the boot menu.
+Encryption, LVM and Secure Boot enrollment are not supported in this mode.
+.TP
+.BI \-\-esp " PARTITION"
+Existing ESP to reuse in dual-boot mode; by default it is auto-detected on
+the target disk, or a new ESP is allocated when none exists.
+.TP
+.BI \-\-root\-partition " PARTITION"
+Existing partition to format and use as the dual-boot root instead of
+allocating a new root partition in unallocated space.
+.TP
+.BI \-\-root\-size " MIB"
+Size in MiB for a new dual-boot root partition (minimum 8192).  The default
+uses all remaining space in the selected free region.
+.TP
+.B \-\-unmount
+Unmount the target and close LUKS/LVM after bootstrapping; useful for a
+separate chroot stage.
+.SS Packages and identity
+.TP
+.B \-\-profile \fINAME\fR
+Installation profile:
+.BR minimal ,
+.B desktop
+(KDE Plasma) or
+.BR custom .
+.TP
+.B \-\-package \fIPACKAGE\fR
+Add an explicit package.  Repeatable; comma-separated names are accepted.
+.TP
+.B \-\-service \fISERVICE\fR
+Record a systemd unit to enable during
+.BR cit-chroot
+(or a runit service on legacy specs).  Repeatable.
+.TP
+.B \-\-bootloader \fINAME\fR
+.BR grub ,
+.BR systemd\-boot
+or
+.BR refind .
+The default is
+.BR grub .
+.TP
+.B \-\-secure\-boot
+Record Secure Boot enrollment/signing for
+.BR cit-chroot .
+.TP
+.B \-\-repos \fINAME,NAME\fR
+Replace the spec repositories with repositories from the spec defaults or
+.IR /etc/cit.conf .
+.TP
+.B \-\-mirror \fIURL\fR
+Extra package mirror tried after the repository URL.  Repeatable.
+.TP
+.B \-\-offline
+Resolve and install only from on-disk repository and package caches.
+.TP
+.B \-\-jobs \fIN\fR
+Parallel package downloads.
+.TP
+.B \-\-hostname, \-\-username, \-\-root\-password, \-\-user\-password
+.TQ
+.B \-\-timezone, \-\-locale, \-\-keymap, \-\-init, \-\-kernel
+Store system identity and init settings in the install state.
+.SS Control
+.TP
+.B \-\-resume
+Resume an interrupted bootstrap from its journal.
+.TP
+.B \-\-dry\-run
+Resolve and print every command without changing the target or disk.
+.TP
+.B \-\-tui
+Force the full-screen wizard even when other options are supplied.
+.TP
+.B \-y, \-\-yes
+Never prompt.
+.SH FILES
+.TP
+.I <target>/etc/citstrap/install.toml
+Install state read by
+.BR cit-chroot (1).
+.TP
+.I /var/cache/citstrap/install.log
+Human-readable bootstrap journal.
+.TP
+.I /var/cache/citstrap/install-state.json
+Bootstrap step checkpoints.
+.SH ENVIRONMENT
+.TP
+.B CITSTRAP_LUKS_PASSPHRASE
+LUKS2 passphrase used for
+.B \-\-encrypt
+in unattended mode.  Kept out of process arguments.
+.TP
+.B CIT_OFFLINE
+Set automatically by
+.BR \-\-offline .
+.SH EXAMPLES
+Guided encrypted UEFI bootstrap:
+.EX
+sudo cit-bootstrap --disk /dev/nvme0n1 --uefi --encrypt --lvm \\
+    --fs btrfs --btrfs-subvolumes --swap file:4096 \\
+    --profile minimal --username citadel --unmount
+sudo cit-chroot --target /mnt
+.EE
+Pacstrap-style install into an already-mounted target:
+.EX
+mount /dev/sda3 /mnt
+mount /dev/sda1 /mnt/boot
+sudo cit-bootstrap --target /mnt --profile minimal
+sudo cit-chroot --target /mnt --bootloader systemd-boot
+.EE
+Inspect the plan without touching a disk:
+.EX
+cit-bootstrap --print-plan --spec cit-mk/examples/rootfs.toml \\
+    --disk /dev/sda --bios
+.EE
+Install alongside an existing OS by appending CitadelOS partitions in free
+space:
+.EX
+sudo cit-bootstrap --disk /dev/nvme0n1 --dualboot --uefi \\
+    --profile minimal --username citadel --unmount
+sudo cit-chroot --target /mnt --mount
+.EE
+.SH SEE ALSO
+.BR cit\-chroot (1),
+.BR cit (1),
+.BR cit\-mk (1)

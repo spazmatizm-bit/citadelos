@@ -1,0 +1,126 @@
+.TH CIT-INSTALLER 1 "December 2026" "cit-installer 0.2.0" "System Administration"
+.SH NAME
+cit-installer \- numbered-menu interactive installer for CitadelOS
+.SH SYNOPSIS
+.B cit-installer
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B cit-installer
+is a small shell front-end for the two-stage CitadelOS installer.  It walks
+through every choice as a numbered menu (or a text prompt where a value must
+be typed), then runs
+.BR cit-bootstrap (1)
+followed by
+.BR cit-chroot (1)
+with the collected settings.
+.PP
+The wizard asks for the target disk, firmware mode, installation mode (erase
+the disk or dual-boot), filesystem, Btrfs subvolumes, encryption, LVM, swap,
+profile and packages, bootloader, Secure Boot, and system identity.  In
+dual-boot mode it also offers to reuse an existing EFI System Partition or
+root partition, and to allocate all remaining space or a custom root size.
+.PP
+Dual-boot mode installs CitadelOS next to an existing operating system instead
+of erasing the disk.  Existing partitions, the shared EFI System Partition and
+existing EFI boot entries are preserved; new partitions are allocated from
+unallocated space (or an existing partition can be selected for reuse).
+Dual-boot mode uses GRUB with
+.BR os-prober (8)
+so the other operating system stays in the boot menu.  Encryption, LVM and
+Secure Boot key enrollment are not used in this mode.
+.PP
+It is intended for the live environment, where it is available as
+.BR /usr/bin/cit-installer .
+Because it is a plain shell script, every prompt and command invocation can
+be inspected before installation.
+.PP
+Run as root.  The default installation mode erases all data on the selected
+target disk; choose the dual-boot entry in the installation mode menu to
+preserve existing partitions.
+.SH OPTIONS
+Options are optional presets for dry runs and automation; interactive use
+needs no options.
+.TP
+.B \-\-dry-run
+Ask the questions and print the resulting
+.B cit-bootstrap
+and
+.B cit-chroot
+commands without executing them or changing the system.
+.TP
+.B \-\-target \fIPATH\fR
+Mount point used while installing (default:
+.IR /mnt ).
+.TP
+.B \-\-dualboot
+Preselect dual-boot mode instead of showing the installation mode menu.
+Existing partitions are preserved and CitadelOS is allocated in unallocated
+space.
+.TP
+.BI \-\-esp " PARTITION"
+Existing EFI System Partition to reuse in dual-boot mode.  By default the
+wizard asks whether to auto-detect an existing ESP (creating one from free
+space if none exists) or enter one manually.
+.TP
+.BI \-\-root\-partition " PARTITION"
+Existing partition to format and use as the CitadelOS root instead of
+allocating a new root partition from free space.
+.TP
+.BI \-\-root\-size " MIB"
+Size in MiB of the new dual-boot root partition.  The default uses all
+remaining space in the largest suitable free region.  Must be at least 8192.
+.TP
+.B \-h, \-\-help
+Show usage information.
+.SH INSTALLATION FLOW
+The script presents numbered menus for all enumerated choices and plain
+prompts only for free-form values such as hostname, username, passwords,
+timezone, locale, keymap, paths and package names.  Before making any
+changes it runs
+.B cit-bootstrap \-\-print\-plan
+to validate the storage layout and then asks for confirmation.
+.PP
+The first stage runs:
+.EX
+cit-bootstrap --disk \fIDEVICE\fR --fs \fIFS\fR --profile \fIPROFILE\fR \\
+    --bootloader \fIBOOTLOADER\fR --target \fITARGET\fR \\
+    --hostname \fIHOSTNAME\fR --username \fIUSER\fR \\
+    --timezone \fITZ\fR --locale \fILOCALE\fR --keymap \fIKEYMAP\fR --yes
+.EE
+plus the selected storage and boot flags.  If LUKS2 encryption is requested,
+the passphrase is collected with hidden input and passed to
+.B cit-bootstrap
+through
+.B CITSTRAP_LUKS_PASSPHRASE
+rather than on the command line.
+.PP
+After the bootstrap succeeds it runs:
+.EX
+cit-chroot --target \fITARGET\fR --bootloader \fIBOOTLOADER\fR --yes --unmount
+.EE
+to configure the system, create users, build the initramfs, install the
+bootloader and enable systemd services, then unmount the target.
+.SH EXAMPLES
+Run the numbered-menu installer:
+.EX
+sudo cit-installer
+.EE
+Inspect the generated commands without touching a disk:
+.EX
+cit-installer --dry-run
+.EE
+Choose
+.B Install alongside an existing OS (dual-boot)
+in the installation mode menu, or preselect it with:
+.EX
+sudo cit-installer --dualboot
+.EE
+Preset an existing ESP and a specific new 30 GiB root partition while
+keeping the existing ESP:
+.EX
+sudo cit-installer --dualboot --esp /dev/nvme0n1p1 --root-size 30720
+.EE
+.SH SEE ALSO
+.BR cit-bootstrap (1),
+.BR cit-chroot (1),
+.BR cit (1)

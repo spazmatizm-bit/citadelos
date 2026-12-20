@@ -1,0 +1,17 @@
+# /etc/profile
+if [ -n "$PS1" ]; then
+    clear
+    fastfetch
+    echo ""
+    echo -e "\e[1;36m:: CitadelOS Live Environment\e[0m"
+    echo ""
+    echo ""
+    echo -e "\e[1;32mAvailable Commands:\e[0m"
+    echo -e "  \e[1;37mcit-installer\e[0m      - Numbered wizard to install CitadelOS"
+    echo -e "  \e[1;37m                 \e[0m        (erase disk or dual-boot)"
+    echo -e "  \e[1;37mcit-bootstrap\e[0m     - Install CitadelOS to a disk"
+    echo -e "  \e[1;37mcit-chroot\e[0m        - Finish the installed system"
+    echo -e "  \e[1;37msetup-desktop\e[0m     - Add a desktop to an installed system"
+    echo -e "  \e[1;37mcit\e[0m               - The universal package manager"
+    echo ""
+fi

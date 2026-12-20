@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cit-mk Reference — CitadelOS</title>
+  <meta name="description" content="cit-mk reference: repository maintenance, image specs, rootfs and ISO builds.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="index.html#news">News</a>
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="cit-mk.html" class="handbook-title-link">cit-mk Reference</a>
+          <span class="handbook-version">cit-mk 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#commands">Commands</a></li>
+              <li><a href="#default-repository">Default repository</a></li>
+              <li><a href="#notes">Notes</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="handbook.html">Handbook</a></li>
+              <li><a href="readme.html">CIT Reference</a></li>
+              <li><a href="cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+              <li><a href="man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="index.html#docs">Documentation</a> <span aria-hidden="true">/</span> cit-mk Reference</span>
+          </div>
+        </div>
+
+        <article class="doc-article">
+<h1 id="cit-mk">cit-mk<a class="heading-anchor" href="#cit-mk" aria-label="Permalink">#</a></h1>
+<p>Repository and image tooling for CitadelOS <code>.citpkg</code> packages.</p>
+<p><code>cit-mk</code> is the build-time companion to <code>cit</code>: <code>cit</code> installs packages on a
+running system, while <code>cit-mk</code> curates repositories and composes bootable
+images.</p>
+<h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Permalink">#</a></h2>
+<p>| Command | Purpose |
+|---|---|
+| <code>manifest</code> | Rebuild <code>CITPKG</code> manifests inside packages |
+| <code>index</code> | Generate <code>index.toml</code> from a repository |
+| <code>verify</code> | Check packages against manifests and the index |
+| <code>lint</code> | Check repository policy as a whole |
+| <code>iso</code> | Compose a rootfs or bootable ISO from a spec |</p>
+<h3 id="manifest"><code>manifest</code><a class="heading-anchor" href="#manifest" aria-label="Permalink">#</a></h3>
+<p>Rebuilds the <code>CITPKG</code> manifest inside every <code>.citpkg</code> in a repository:</p>
+<ul>
+<li>rescans <code>data/</code> and records files, modes, sizes, hashes and symlink targets;</li>
+<li>fills metadata from the built-in package table (known packages only);</li>
+<li>preserves hooks, services, mtree data and any other top-level archive
+entries;</li>
+<li>rewrites packages without extracting them, so ownership, timestamps, hard
+links and unusual entry types are retained;</li>
+<li>updates each package atomically and rejects unsafe archive paths or links.</li>
+</ul>
+<p>Directories are not recorded in <code>files</code>; they are implied by the files they
+contain, matching <code>cit build</code>.</p>
+<pre><code class="language-sh">cit-mk manifest --repo ~/Documents/CitadelOS/citadelrepo/core
+</code></pre>
+<h3 id="index"><code>index</code><a class="heading-anchor" href="#index" aria-label="Permalink">#</a></h3>
+<p>Generates <code>index.toml</code> from the packages in a repository. The index is keyed by
+package name and includes version, filename, SHA-256, size, metadata and
+dependency/provides/conflicts data.</p>
+<pre><code class="language-sh">cit-mk index --repo ~/Documents/CitadelOS/citadelrepo/core
+cit-mk index --repo ~/Documents/CitadelOS/citadelrepo/core --output /tmp/index.toml
+cit-mk index --repo ~/Documents/CitadelOS/citadelrepo/extra --name citadel/extra
+</code></pre>
+<p>The repository name defaults to <code>citadel/&lt;directory-name&gt;</code>; <code>--name</code> overrides
+it. <code>--arch</code> defaults to <code>x86_64</code>.</p>
+<h3 id="verify"><code>verify</code><a class="heading-anchor" href="#verify" aria-label="Permalink">#</a></h3>
+<p>Checks each package against its manifest and, when present, against
+<code>index.toml</code>:</p>
+<ul>
+<li>manifest parsing;</li>
+<li>file hashes, modes and symlink targets;</li>
+<li>missing and unexpected files;</li>
+<li>package size and SHA-256 against the index;</li>
+<li>index name, version and release consistency with the manifest;</li>
+<li>stale index entries.</li>
+</ul>
+<p>If a repository has no <code>index.toml</code>, only per-package checks run.</p>
+<pre><code class="language-sh">cit-mk verify --repo ~/Documents/CitadelOS/citadelrepo/core
+</code></pre>
+<h3 id="lint"><code>lint</code><a class="heading-anchor" href="#lint" aria-label="Permalink">#</a></h3>
+<p>Reasons about the repository as a whole instead of one package at a time:</p>
+<ul>
+<li>unsatisfied <code>depends</code> entries (warnings: the package may live in another
+repository);</li>
+<li>declared <code>conflicts</code> between packages in the repository;</li>
+<li>the same file shipped by multiple packages, including conflicting content;</li>
+<li>dangling or escaping symlinks;</li>
+<li>empty descriptions, licenses, homepages and versions;</li>
+<li>duplicate package names and filename/name mismatches.</li>
+</ul>
+<pre><code class="language-sh">cit-mk lint --repo ~/Documents/CitadelOS/citadelrepo/core
+cit-mk lint --repo ~/Documents/CitadelOS/citadelrepo/core --strict
+</code></pre>
+<p>Warnings are reported but only fail the command with <code>--strict</code>. Errors such as
+file conflicts always fail.</p>
+<h3 id="iso"><code>iso</code><a class="heading-anchor" href="#iso" aria-label="Permalink">#</a></h3>
+<p>Composes an image from a declarative TOML spec. The spec describes the image,
+not how packages are built: package recipes stay in <code>cit build</code>, <code>sinstal</code> and
+<code>cit-mk manifest</code>.</p>
+<pre><code class="language-sh">cit-mk iso --spec citadel.toml --check
+cit-mk iso --spec citadel.toml -j8
+cit-mk iso --spec citadel.toml --lock citadel.lock
+cit-mk iso --spec citadel.toml --locked --lock citadel.lock
+</code></pre>
+<ul>
+<li><code>--check</code> resolves and validates the closure without writing anything.</li>
+<li><code>-j/--jobs N</code> sets parallel native-package downloads (default: all cores).</li>
+<li><code>--lock FILE</code> writes the exact package versions and SHA-256 values.</li>
+<li><code>--locked</code> verifies the resolution against an existing lockfile.</li>
+<li><code>--force</code> replaces an existing output path.</li>
+<li><code>--output PATH</code> overrides <code>[image] output</code>.</li>
+</ul>
+<h4>Canonical CitadelOS 0.1 live ISO</h4>
+<p><code>examples/citadelos.toml</code> is the one canonical spec for the CitadelOS 0.1 live
+ISO. It builds from public Arch Linux (<code>core</code>/<code>extra</code>/<code>multilib</code>) and CachyOS
+(<code>cachyos</code>) repositories with systemd and the <code>linux-cachyos</code> kernel, without
+using the private Citadel repository. Branding files are copied from
+<code>examples/branding/</code> through <code>[files]</code>, and <code>/etc/cit.conf</code> configures the full
+in-image repository set (Arch, CachyOS, Fedora 43, RPM Fusion, AUR, Gentoo).
+<code>examples/rootfs.toml</code> is the matching installed-target spec.</p>
+<pre><code class="language-sh">cit-mk iso --spec examples/citadelos.toml --check
+cit-mk iso --spec examples/citadelos.toml -j8 --force
+</code></pre>
+<p>The canonical output is <code>out/CitadelOS-0.1-x86_64.iso</code>. The relevant parts:</p>
+<pre><code class="language-toml">[image]
+id = &quot;citadelos&quot;
+pretty_name = &quot;CitadelOS&quot;
+version = &quot;0.1&quot;
+format = &quot;iso&quot;
+output = &quot;out/CitadelOS-0.1-x86_64.iso&quot;
+logo = &quot;citadelos-logo&quot;      # LOGO= in os-release (KDE About this System)
+
+[base]
+libc = &quot;glibc&quot;
+init = &quot;systemd&quot;
+shell = &quot;/bin/bash&quot;
+
+[kernel]
+package = &quot;linux-cachyos&quot;   # kernel comes from the package
+cmdline = &quot;loglevel=4 quiet console=tty0 console=ttyS0&quot;
+
+[repos]
+&quot;cachyos/cachyos&quot; = { url = &quot;https://mirror.cachyos.org/repo/x86_64/cachyos&quot;, type = &quot;arch&quot;, priority = 30, distro = &quot;cachyos&quot; }
+&quot;arch/core&quot;       = { url = &quot;https://geo.mirror.pkgbuild.com/core/os/x86_64&quot;, type = &quot;arch&quot;, priority = 20, distro = &quot;arch&quot; }
+&quot;arch/extra&quot;      = { url = &quot;https://geo.mirror.pkgbuild.com/extra/os/x86_64&quot;, type = &quot;arch&quot;, priority = 15, distro = &quot;arch&quot; }
+&quot;arch/multilib&quot;   = { url = &quot;https://geo.mirror.pkgbuild.com/multilib/os/x86_64&quot;, type = &quot;arch&quot;, priority = 15, distro = &quot;arch&quot; }
+
+[packages]
+base = [&quot;base&quot;, &quot;systemd&quot;, &quot;systemd-sysvcompat&quot;, &quot;dbus&quot;, &quot;networkmanager&quot;,
+        &quot;iwd&quot;, &quot;openssh&quot;, &quot;sudo&quot;, &quot;linux-cachyos&quot;, &quot;linux-firmware&quot;,
+        &quot;grub&quot;, &quot;efibootmgr&quot;, &quot;os-prober&quot;, &quot;mkinitcpio&quot;, &quot;mkinitcpio-busybox&quot;,
+        &quot;squashfs-tools&quot;, &quot;fastfetch&quot;, &quot;nano&quot;, &quot;vim&quot;, &quot;iproute2&quot;]
+
+[services]
+enable = [&quot;NetworkManager&quot;, &quot;sshd&quot;, &quot;getty@tty1&quot;, &quot;serial-getty@ttyS0&quot;]
+
+[files]
+&quot;/usr/share/citadel/logo.txt&quot; = &quot;branding/logo.txt&quot;
+&quot;/usr/share/icons/hicolor/512x512/apps/citadelos-logo.png&quot; = &quot;branding/citadelos-logo.png&quot;
+&quot;/usr/share/icons/hicolor/64x64/apps/citadelos-logo.png&quot; = &quot;branding/citadelos-logo-64.png&quot;
+&quot;/etc/fastfetch/config.jsonc&quot; = &quot;branding/fastfetch.jsonc&quot;
+&quot;/etc/systemd/system/getty@tty1.service.d/autologin.conf&quot; = &quot;branding/getty-autologin.conf&quot;
+&quot;/etc/cit.conf&quot; = &quot;cit.conf&quot;
+&quot;/usr/bin/cit-installer&quot; = &quot;../../scripts/cit-installer&quot;
+&quot;/usr/bin/setup-desktop&quot; = &quot;../../scripts/setup-desktop&quot;
+</code></pre>
+<p>To build a custom image, copy <code>examples/citadelos.toml</code> (or
+<code>examples/rootfs.toml</code>) and edit its package list, services or files.
+<code>[image] logo</code> names the icon written to <code>LOGO=</code> in <code>/etc/os-release</code> and
+<code>/usr/lib/os-release</code>; install matching PNGs under
+<code>/usr/share/icons/hicolor/&lt;size&gt;/apps/</code> and <code>/usr/share/pixmaps/</code> so desktop
+environments such as KDE can display it in &quot;About this System&quot;.</p>
+<h4>Local <code>.citpkg</code> image</h4>
+<p>A spec can also resolve a local repository:</p>
+<pre><code class="language-toml">schema = 1
+
+[image]
+id = &quot;citadel&quot;
+pretty_name = &quot;CitadelOS&quot;
+version = &quot;0.2.0&quot;
+arch = &quot;x86_64&quot;
+format = &quot;iso&quot;              # rootfs | iso
+output = &quot;out/citadel.iso&quot;
+hostname = &quot;citadel&quot;
+include_repo = true         # copy the selected packages to /citadel/core
+
+[base]
+libc = &quot;glibc&quot;
+init = &quot;systemd&quot;
+shell = &quot;/bin/sh&quot;
+
+[kernel]
+path = &quot;/boot/vmlinuz-linux&quot;
+cmdline = &quot;quiet loglevel=4 console=tty0&quot;
+
+[repos]
+core = { url = &quot;/srv/citadelrepo/core&quot;, priority = 10 }
+# extra = { url = &quot;/srv/citadelrepo/extra&quot;, priority = 20 }
+# vendor = { url = &quot;/srv/citadelrepo/vendor&quot;, priority = 5, only = [&quot;linux-*&quot;] }
+
+[packages]
+base = [&quot;bash&quot;, &quot;coreutils&quot;, &quot;util-linux&quot;, &quot;systemd&quot;, &quot;cit&quot;]
+extra = [&quot;fastfetch&quot;]
+exclude = [&quot;gcc&quot;, &quot;make&quot;]
+
+[users]
+default = &quot;citadel&quot;
+groups = [&quot;wheel&quot;, &quot;audio&quot;, &quot;video&quot;, &quot;network&quot;]
+uid = 1000
+
+[locale]
+timezone = &quot;UTC&quot;
+keymap = &quot;us&quot;
+language = &quot;C.UTF-8&quot;
+
+[network]
+manager = &quot;NetworkManager&quot;
+
+[services]
+enable = [&quot;NetworkManager&quot;]
+
+[verify]
+required = [&quot;/usr/bin&quot;, &quot;/etc/os-release&quot;, &quot;/etc/passwd&quot;]
+</code></pre>
+<h4>Resolution rules</h4>
+<ul>
+<li>Repositories use either <code>.citpkg</code> + <code>index.toml</code> (<code>type = &quot;citpkg&quot;</code>) or a
+native Arch/CachyOS repository (<code>type = &quot;arch&quot;</code>). Other native formats are
+validated but not yet extractable.</li>
+<li><code>priority</code> decides between repositories that provide the same package; the
+highest priority wins. Version is used to break ties.</li>
+<li>Explicitly requested roots are resolved before dependency walking, so a
+package named directly wins over a higher-priority package that only provides
+the same virtual name.</li>
+<li><code>repo/package</code> pins a package to one repository.</li>
+<li><code>provides</code> satisfies dependencies, so <code>libfoo</code> can be provided by any package
+that declares it.</li>
+<li><code>ignore = [&quot;systemd*&quot;]</code> blocks names from a repository; <code>only = [&quot;linux-*&quot;]</code>
+restricts a repository to matching names.</li>
+<li><code>exclude</code> in <code>[packages]</code> fails the build if an excluded package is required
+by something else.</li>
+<li>File conflicts are errors, except for regenerated caches such as
+<code>/usr/share/info/dir</code>, <code>gconv-modules.cache</code> and <code>gschemas.compiled</code>.</li>
+</ul>
+<h4>What the builder generates</h4>
+<ul>
+<li><code>/etc/os-release</code>, <code>hostname</code>, <code>hosts</code>, <code>fstab</code>, <code>machine-id</code>;</li>
+<li><code>/etc/passwd</code>, <code>group</code>, <code>shadow</code> and the default user's home;</li>
+<li><code>/etc/locale.conf</code>, <code>vconsole.conf</code>, <code>/etc/localtime</code>, <code>/etc/timezone</code>;</li>
+<li><code>/etc/cit.conf</code> (and per-user <code>.cit.conf</code>) for the image's repositories;</li>
+<li>files declared under <code>[files]</code>, copied relative to the spec file;</li>
+<li>systemd unit links in <code>/etc/systemd/system/multi-user.target.wants</code>
+(template units such as <code>getty@tty1</code> are instantiated from their template),
+with legacy runit links only for non-systemd specs;</li>
+<li><code>/usr/bin/init</code> pointed at the image's real init when available;</li>
+<li>a CA bundle when the image ships <code>ca-certificates</code> symlinks;</li>
+<li><code>/init</code> and a GRUB menu for ISO output.</li>
+</ul>
+<p>For <code>format = &quot;rootfs&quot;</code>, the output is a directory. For <code>format = &quot;iso&quot;</code>, the
+root is packed into <code>boot/rootfs.squashfs</code>, a small initramfs carries busybox,
+kmod, util-linux and the storage modules, mounts the SquashFS through an
+overlay, and <code>grub-mkrescue</code> produces a hybrid BIOS/EFI image.</p>
+<h4>ISO host tools</h4>
+<p><code>iso</code> uses system tools for the boot artifacts:</p>
+<ul>
+<li><code>cpio</code> and <code>gzip</code> for the initramfs;</li>
+<li><code>mksquashfs</code> for the live root;</li>
+<li><code>grub-mkrescue</code>, <code>xorriso</code>, <code>mtools</code> (<code>mformat</code>, <code>mcopy</code>) for the ISO.</li>
+</ul>
+<p><code>--check</code> reports missing tools before doing any work.</p>
+<p>The live root is a SquashFS image mounted through a small initramfs, so the
+CitadelOS ISO boots comfortably in a 1 GiB guest and does not unpack the whole
+root into RAM.</p>
+<h2 id="default-repository">Default repository<a class="heading-anchor" href="#default-repository" aria-label="Permalink">#</a></h2>
+<p><code>manifest</code>, <code>index</code>, <code>verify</code> and <code>lint</code> default to
+<code>~/Documents/CitadelOS/citadelrepo/core</code>.</p>
+<h2 id="notes">Notes<a class="heading-anchor" href="#notes" aria-label="Permalink">#</a></h2>
+<ul>
+<li><code>manifest</code> rewrites packages in place. The built-in table is authoritative for
+known packages; unknown packages keep their existing metadata.</li>
+<li><code>manifest</code> changes package bytes, so always regenerate the index afterwards.</li>
+<li>Typical release flow: <code>manifest</code> → <code>index</code> → <code>verify</code> → <code>lint</code> → <code>iso</code>.</li>
+<li><code>verify</code> exits non-zero when a package or index entry fails.</li>
+<li><code>lint</code> exits non-zero on errors, or on warnings with <code>--strict</code>.</li>
+<li>Native packages are cached in <code>/citadel/cache/cit-mk-packages</code>; remove that
+directory to force a fresh download.</li>
+<li>Dangling symlinks that point into <code>/run</code>, <code>/proc</code>, <code>/sys</code> or <code>/dev</code> are
+expected in a staged root and are not verification errors.</li>
+<li>Unknown packages keep their existing description, license, dependency and
+provides fields. Add them to the built-in table in <code>src/main.rs</code> to manage
+metadata centrally.</li>
+</ul>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

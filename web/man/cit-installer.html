@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cit-installer(1) — CitadelOS</title>
+  <meta name="description" content="Numbered-menu interactive installer wizard for CitadelOS, including erase-disk and dual-boot modes.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#name">NAME</a></li>
+              <li><a href="#synopsis">SYNOPSIS</a></li>
+              <li><a href="#description">DESCRIPTION</a></li>
+              <li><a href="#options">OPTIONS</a></li>
+              <li><a href="#installation-flow">INSTALLATION FLOW</a></li>
+              <li><a href="#examples">EXAMPLES</a></li>
+              <li><a href="#see-also">SEE ALSO</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> <a href="cit.html">Manuals</a> <span aria-hidden="true">/</span> cit-installer(1)</span>
+          </div>
+        </div>
+
+        <article class="doc-article man-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual page</p>
+            <h1>cit-installer(1)</h1>
+            <p class="handbook-lede">Numbered-menu interactive installer wizard for CitadelOS, including erase-disk and dual-boot modes.</p>
+          </header>
+
+<h2>NAME
+<span id="name"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit-installer -
+numbered-menu interactive installer for CitadelOS</p>
+
+<h2>SYNOPSIS
+<span id="synopsis"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-installer</b>
+[<i>OPTIONS</i>]</p>
+
+<h2>DESCRIPTION
+<span id="description"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-installer</b>
+is a small shell front-end for the two-stage CitadelOS
+installer. It walks through every choice as a numbered menu
+(or a text prompt where a value must be typed), then runs
+<b>cit-bootstrap</b>(1) followed by <b>cit-chroot</b>(1)
+with the collected settings.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The wizard asks
+for the target disk, firmware mode, installation mode (erase
+the disk or dual-boot), filesystem, Btrfs subvolumes,
+encryption, LVM, swap, profile and packages, bootloader,
+Secure Boot, and system identity. In dual-boot mode it also
+offers to reuse an existing EFI System Partition or root
+partition, and to allocate all remaining space or a custom
+root size.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Dual-boot mode
+installs CitadelOS next to an existing operating system
+instead of erasing the disk. Existing partitions, the shared
+EFI System Partition and existing EFI boot entries are
+preserved; new partitions are allocated from unallocated
+space (or an existing partition can be selected for reuse).
+Dual-boot mode uses GRUB with <b>os-prober</b>(8) so the
+other operating system stays in the boot menu. Encryption,
+LVM and Secure Boot key enrollment are not used in this
+mode.</p>
+
+<p style="margin-left:6%; margin-top: 1em">It is intended
+for the live environment, where it is available as
+<b>/usr/bin/cit-installer</b>. Because it is a plain shell
+script, every prompt and command invocation can be inspected
+before installation.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Run as root. The
+default installation mode erases all data on the selected
+target disk; choose the dual-boot entry in the installation
+mode menu to preserve existing partitions.</p>
+
+<h2>OPTIONS
+<span id="options"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Options are
+optional presets for dry runs and automation; interactive
+use needs no options. <b><br>
+--dry-run</b></p>
+
+<p style="margin-left:15%;">Ask the questions and print the
+resulting <b>cit-bootstrap</b> and <b>cit-chroot</b>
+commands without executing them or changing the system.</p>
+
+<p style="margin-left:6%;"><b>--target</b> <i>PATH</i></p>
+
+<p style="margin-left:15%;">Mount point used while
+installing (default: <i>/mnt</i>).</p>
+
+<p style="margin-left:6%;"><b>--dualboot</b></p>
+
+<p style="margin-left:15%;">Preselect dual-boot mode
+instead of showing the installation mode menu. Existing
+partitions are preserved and CitadelOS is allocated in
+unallocated space.</p>
+
+<p style="margin-left:6%;"><b>--esp</b>
+<i>PARTITION</i></p>
+
+<p style="margin-left:15%;">Existing EFI System Partition
+to reuse in dual-boot mode. By default the wizard asks
+whether to auto-detect an existing ESP (creating one from
+free space if none exists) or enter one manually.</p>
+
+<p style="margin-left:6%;"><b>--root-partition</b>
+<i>PARTITION</i></p>
+
+<p style="margin-left:15%;">Existing partition to format
+and use as the CitadelOS root instead of allocating a new
+root partition from free space.</p>
+
+<p style="margin-left:6%;"><b>--root-size</b>
+<i>MIB</i></p>
+
+<p style="margin-left:15%;">Size in MiB of the new
+dual-boot root partition. The default uses all remaining
+space in the largest suitable free region. Must be at least
+8192.</p>
+
+<p style="margin-left:6%;"><b>-h, --help</b></p>
+
+<p style="margin-left:15%;">Show usage information.</p>
+
+<h2>INSTALLATION FLOW
+<span id="installation-flow"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">The script
+presents numbered menus for all enumerated choices and plain
+prompts only for free-form values such as hostname,
+username, passwords, timezone, locale, keymap, paths and
+package names. Before making any changes it runs
+<b>cit-bootstrap --print-plan</b> to validate the storage
+layout and then asks for confirmation.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The first stage
+runs: <br>
+cit-bootstrap --disk <i>DEVICE</i> --fs <i>FS</i> --profile
+<i>PROFILE</i> \ <br>
+--bootloader <i>BOOTLOADER</i> --target <i>TARGET</i> \ <br>
+--hostname <i>HOSTNAME</i> --username <i>USER</i> \ <br>
+--timezone <i>TZ</i> --locale <i>LOCALE</i> --keymap
+<i>KEYMAP</i> --yes <br>
+plus the selected storage and boot flags. If LUKS2
+encryption is requested, the passphrase is collected with
+hidden input and passed to <b>cit-bootstrap</b> through
+<b>CITSTRAP_LUKS_PASSPHRASE</b> rather than on the command
+line.</p>
+
+<p style="margin-left:6%; margin-top: 1em">After the
+bootstrap succeeds it runs: <br>
+cit-chroot --target <i>TARGET</i> --bootloader
+<i>BOOTLOADER</i> --yes --unmount <br>
+to configure the system, create users, build the initramfs,
+install the bootloader and enable systemd services, then
+unmount the target.</p>
+
+<h2>EXAMPLES
+<span id="examples"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Run the
+numbered-menu installer: <br>
+sudo cit-installer <br>
+Inspect the generated commands without touching a disk: <br>
+cit-installer --dry-run <br>
+Choose <b>Install alongside an existing OS (dual-boot)</b>
+in the installation mode menu, or preselect it with: <br>
+sudo cit-installer --dualboot <br>
+Preset an existing ESP and a specific new 30 GiB root
+partition while keeping the existing ESP: <br>
+sudo cit-installer --dualboot --esp /dev/nvme0n1p1
+--root-size 30720</p>
+
+<h2>SEE ALSO
+<span id="see-also"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-bootstrap</b>(1),
+<b>cit-chroot</b>(1), <b>cit</b>(1)</p>
+<hr>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>

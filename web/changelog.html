@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog — CitadelOS</title>
+  <meta name="description" content="Notable changes to CIT and CitadelOS.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="index.html#news">News</a>
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="changelog.html" class="handbook-title-link">Changelog</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#unreleased">Unreleased</a></li>
+              <li><a href="#unreleased-2">[Unreleased]</a></li>
+              <li><a href="#0-2-0-2026-11-30">[0.2.0] — 2026-11-30</a></li>
+              <li><a href="#0-1-0">[0.1.0]</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="handbook.html">Handbook</a></li>
+              <li><a href="readme.html">CIT Reference</a></li>
+              <li><a href="cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+              <li><a href="man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="index.html#docs">Documentation</a> <span aria-hidden="true">/</span> Changelog</span>
+          </div>
+        </div>
+
+        <article class="doc-article">
+<h1 id="changelog">Changelog<a class="heading-anchor" href="#changelog" aria-label="Permalink">#</a></h1>
+<h2 id="unreleased">Unreleased<a class="heading-anchor" href="#unreleased" aria-label="Permalink">#</a></h2>
+<ul>
+<li>Packages are now always merged into the live host filesystem. The isolated
+tier system has been removed: no <code>/citadel/t1</code>–<code>/citadel/t5</code> trees, tier
+prompts or tier CLI selection. <code>/citadel</code> keeps the registry, cache,
+<code>/citadel/alt/&lt;pkg&gt;</code> metadata and <code>/citadel/backups/alt</code> backups.</li>
+<li>Legacy <code>-t</code>/<code>--tier</code> and <code>--alt</code> flags are accepted and ignored, and legacy
+registry <code>tier</code>/<code>alt</code> fields plus <code>/citadel/tN</code> entries remain readable and
+removable.</li>
+<li><code>cit upgrade</code> and <code>cit update</code> now upgrade host-merged packages in place.</li>
+<li><code>cit install</code> installs packages one at a time and shows a single active
+progress bar (<code>[==&gt;---]</code>) for the current download, followed by a concise
+completion line. The parallel <code>-j</code>/<code>--jobs</code> install option has been removed;
+<code>cit install</code> no longer prints the full planned package table or waiting
+placeholders.</li>
+</ul>
+<p>All notable changes to CIT are documented here. The format follows
+<a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and CIT uses
+<code>MAJOR.MINOR.PATCH</code> versions.</p>
+<h2 id="unreleased-2">[Unreleased]<a class="heading-anchor" href="#unreleased-2" aria-label="Permalink">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Permalink">#</a></h3>
+<ul>
+<li>CitadelOS 0.1 release image: one canonical <code>x86_64</code> live ISO built from
+<code>cit-mk/examples/citadelos.toml</code> (output <code>out/CitadelOS-0.1-x86_64.iso</code>),
+based on Arch Linux with systemd, the CachyOS <code>x86_64</code> repository and the
+<code>linux-cachyos</code> kernel. It ships a SquashFS live root, image-owned branding,
+tty1 autologin for the <code>citadel</code> user (the serial console keeps a login
+prompt), <code>cit-installer</code>, <code>setup-desktop</code>, the CIT tools and their manual
+pages.</li>
+<li><code>/etc/cit.conf</code> (and per-user <code>.cit.conf</code>) in the live and installed images
+configures Arch (<code>core</code>, <code>extra</code>, <code>multilib</code>), CachyOS (<code>cachyos</code>),
+Fedora 43, RPM Fusion (<code>free</code>, <code>nonfree</code>), AUR and Gentoo repositories.</li>
+<li>CitadelOS website under <code>web/</code>: a minimal, dependency-free dark homepage and a
+Void-style handbook page with sidebar navigation, built from the README
+documentation: installation, dual-boot, CIT commands, tiers, <code>--alt</code>, source
+builds, hooks, compatibility, launchers, <code>.citpkg</code>/ISO building, development,
+troubleshooting and manual links. The homepage includes logo branding, the
+live ISO download with SHA-256 verification and a copy button, and links to
+the handbook. Documentation links point to rendered HTML pages
+(<code>readme.html</code>, <code>cit-mk.html</code>, <code>changelog.html</code>, <code>man/*.html</code>) generated by
+<code>web/tools/build_docs.py</code> with <code>cmark</code> and <code>groff</code> instead of raw source
+files.</li>
+<li>Dual-boot installation: select <strong>Install alongside an existing OS
+(dual-boot)</strong> in <code>cit-installer</code>'s numbered installation-mode menu, or use
+<code>cit-installer --dualboot</code> / <code>cit-bootstrap --dualboot</code> as optional presets,
+to install CitadelOS alongside an existing OS without wiping the disk.
+Existing partitions and EFI loaders are preserved; new partitions
+(<code>--root-size</code>, optional swap/ESP/BIOS boot) are appended from unallocated
+space with <code>sfdisk --append</code>, or an existing ESP/root can be selected with
+<code>--esp</code>/<code>--root-partition</code>. Dual-boot installs share the ESP at <code>/boot/efi</code>,
+keep kernels on the root filesystem, and install GRUB with <code>os-prober</code>
+enabled to discover the existing OS.</li>
+<li><code>cit-installer</code>: a numbered-menu interactive shell installer shipped on the
+live image and installed systems. It presents target disk, firmware,
+installation mode (erase disk or dual-boot), storage options, profile,
+identity and boot settings as numbered prompts, then runs <code>cit-bootstrap</code>
+and <code>cit-chroot</code> with the corresponding flags. Existing flags remain as
+optional presets for dry runs and automation.</li>
+<li><code>cit-bootstrap</code> and <code>cit-chroot</code>: the installer is now two standalone
+binaries sharing <code>&lt;target&gt;/etc/citstrap/install.toml</code>. <code>cit-bootstrap</code>
+handles guided storage (<code>--disk</code>) or an already-mounted target
+(<code>--target</code>, pacstrap style), resolves/downloads before touching the disk,
+extracts packages, writes <code>/etc/fstab</code> and records state. <code>cit-chroot</code>
+configures the system, users, initramfs, bootloader, Secure Boot and systemd
+services. The monolithic <code>citstrap</code> executable is retired.</li>
+<li><code>cit-mk iso</code> now builds SquashFS live-root images: a small initramfs carries
+busybox, kmod, util-linux and the storage modules and mounts
+<code>boot/rootfs.squashfs</code> through an overlay before <code>switch_root</code>. This removes
+the multi-gigabyte initramfs RAM requirement.</li>
+<li><code>citstrap</code> v2: a guided full-screen installer plus unattended flags for
+LUKS2 encryption, LVM, Btrfs subvolumes, ext4/xfs, swap (file, partition,
+zram), GRUB/systemd-boot/refind, Secure Boot key enrollment with <code>sbctl</code>,
+minimal/desktop/custom profiles, offline installs, parallel verified
+downloads and resumable step journals. The wizard, <code>--print-plan</code>,
+<code>--dry-run</code> and <code>-y</code> all derive from one validated install config.</li>
+<li><code>citstrap</code> understands schema-2 install specs and legacy <code>cit-mk</code> image
+specs, so <code>rootfs.toml</code> keeps working.</li>
+<li><code>citstrap --print-plan</code> prints the resolved partition, format and mount
+commands without touching a disk.</li>
+<li><code>citstrap</code> falls back to the last successful repository index when a mirror
+is unreachable, and <code>--offline</code> bypasses the index age limit.</li>
+<li>The installer supports GPT partitioning, ext4/btrfs/xfs formatting,
+Arch/CachyOS package installation, system configuration, users, systemd
+services and GRUB (BIOS and UEFI).</li>
+<li>Virtual-dependency (<code>provides</code>) resolution and Arch package filenames in the
+repository model.</li>
+<li><code>--dry-run</code> for the installer that resolves the full installation closure and
+prints every destructive command.</li>
+<li><code>cit-mk iso</code> can compose images directly from native Arch/CachyOS
+repositories (<code>type = &quot;arch&quot;</code>) in addition to local <code>.citpkg</code> repositories.</li>
+<li><code>cit-mk iso</code> downloads native packages in parallel into
+<code>/citadel/cache/cit-mk-packages</code>; <code>-j/--jobs</code> sets the worker count.</li>
+<li><code>cit-mk/examples/citadelos.toml</code> is the canonical spec for the single
+CitadelOS 0.1 live ISO, and <code>cit-mk/examples/rootfs.toml</code> describes the
+installed target root. Both use the Arch + systemd + CachyOS base, ship
+image-owned branding and tools, and never use the private Citadel
+repository. The stale exploratory <code>devbuild.toml</code> and <code>editions/</code> specs were
+removed; users copy the canonical spec to build custom images.</li>
+<li><code>setup-desktop</code>: a shell script for installed systems, like Alpine's
+<code>setup-desktop</code>. It presents a numbered menu for LXQt, XFCE4 or Openbox and
+SDDM or LightDM, installs the packages with <code>cit install ... -t3 --alt -y --deps full</code>,
+and enables the display manager as a systemd service (with a legacy runit
+fallback). The live image and installed systems ship it with
+<code>man setup-desktop(1)</code>.</li>
+<li>Image specs support <code>[files]</code> for copying image-owned configuration and
+branding assets into the finished root, and <code>[image] logo</code> writes the
+<code>LOGO=</code> icon name into <code>os-release</code>.</li>
+<li>CitadelOS ships its logo as <code>citadelos-logo</code> in the hicolor icon theme and
+pixmaps, and sets <code>LOGO=&quot;citadelos-logo&quot;</code> in <code>os-release</code>, so KDE's
+&quot;About this System&quot; shows the CitadelOS logo instead of the generic KDE
+icon.</li>
+<li><code>cit count</code> prints only the number of packages installed through cit, and the
+shipped fastfetch configuration uses it for the package count.</li>
+<li>Manual pages for <code>cit</code>, <code>cit-installer</code>, <code>setup-desktop</code>, <code>cit-bootstrap</code>,
+<code>cit-chroot</code> and <code>cit-mk</code> under <code>man/</code>.</li>
+</ul>
+<h3 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Permalink">#</a></h3>
+<ul>
+<li>The default installation tier is now t3 (system userland), so packages are
+installed system-wide and launchers are exposed in <code>/usr/bin</code> by default.
+Tier 4 and 5 remain available with <code>-t4</code>/<code>-t5</code>.</li>
+<li>Installing, upgrading, removing or autoremoving system-tier (t1–t3)
+packages now requests <code>sudo</code> automatically when run as a normal user
+instead of aborting with a &quot;requires root&quot; error.</li>
+<li>CitadelOS is now based on Arch Linux with systemd and the CachyOS <code>x86_64</code>
+repository; the default installer kernel is <code>linux-cachyos</code>. Artix/runit is
+no longer the base.</li>
+<li>The installer's <code>desktop</code> profile now installs KDE Plasma
+(<code>plasma-meta</code> with KDE applications and Plasma Login Manager) instead of
+LXQt, and enables <code>plasmalogin.service</code> automatically.</li>
+<li>The installer is split into <code>cit-bootstrap</code> and <code>cit-chroot</code>; the hidden
+<code>cit citstrap</code> subcommand and the monolithic <code>citstrap</code> binary are removed.</li>
+<li><code>examples/citadelos.toml</code> ships <code>cit-installer</code>, <code>setup-desktop</code>,
+<code>cit-bootstrap</code>/<code>cit-chroot</code> and their man pages; <code>mkinitcpio-busybox</code>, <code>kmod</code>
+and <code>squashfs-tools</code> are included for the SquashFS live-root ISO.</li>
+<li>Default repositories are now Arch (<code>core</code>, <code>extra</code>, <code>multilib</code>), CachyOS
+(<code>cachyos</code>), Fedora 43, RPM Fusion (<code>free</code>, <code>nonfree</code>) and the AUR/Gentoo
+source repositories. The private Citadel repository is no longer a default.</li>
+<li>The installer defaults to the Arch and CachyOS repositories, systemd and the
+<code>linux-cachyos</code> kernel; the live image enables <code>NetworkManager</code>, <code>sshd</code> and
+<code>getty@tty1</code> with autologin.</li>
+<li>The website, README, changelog and manual pages now describe the final
+Arch/systemd/CachyOS 0.1 release, the single canonical ISO and the updated
+default repositories.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Permalink">#</a></h3>
+<ul>
+<li>Normal installs now honour the selected tier: tiers 1–3 keep package trees
+under <code>/citadel/t1</code>–<code>/citadel/t3</code> and expose scoped launchers in <code>/usr/bin</code>
+so every user can run them; tiers 4–5 remain per-user with launchers in
+<code>~/.local/bin</code>. Launchers are generated on every tier for repository
+packages, local <code>.citpkg</code> installs and source builds.</li>
+<li>A fresh install includes the <code>cit</code> toolchain (<code>cit</code>, <code>cit-bootstrap</code>,
+<code>cit-chroot</code> and their manual pages) copied from the live environment, so
+<code>cit</code> is available immediately after the first boot.</li>
+<li>Installed systems are branded as CitadelOS: the installer writes
+<code>/etc/os-release</code> (and <code>/usr/lib/os-release</code>), the CitadelOS fastfetch
+config/logo and a login banner hook, plus per-user <code>.cit.conf</code> files, so a
+minimal manual install no longer reports itself as an upstream distribution.</li>
+<li><code>cit-chroot</code> recursively bind-mounts <code>/dev</code>, <code>/proc</code>, <code>/sys</code> and <code>/run</code> into
+the target and remounts <code>efivarfs</code> read-write, so <code>grub-install</code> and
+<code>bootctl</code> can register UEFI boot entries even when <code>/run</code> was mounted
+read-only.</li>
+<li>The installer reproduces the kernel package's ALPM hooks: it copies the
+kernel from <code>/usr/lib/modules/*/vmlinuz</code> to <code>/boot/vmlinuz-&lt;pkgbase&gt;</code> and
+runs <code>depmod</code> for each module tree before building the initramfs.</li>
+<li>The generated <code>mkinitcpio</code> preset includes <code>PRESETS=('default')</code>, and the
+installer verifies that <code>/boot/initramfs-&lt;kernel&gt;.img</code> was actually created
+instead of reporting success after an empty-preset warning.</li>
+<li>The installed GRUB configuration no longer duplicates <code>root=UUID=... rw</code> on
+the kernel command line: plain <code>root=</code>/<code>rw</code> is left to Arch's <code>10_linux</code>
+script, while explicit overrides for LUKS/LVM mapper roots are preserved.</li>
+<li>The default installer kernel and profile package list now use
+<code>linux-cachyos</code>.</li>
+<li>The live ISO now writes <code>/etc/sudoers.d/10-wheel</code> (<code>%wheel ALL=(ALL:ALL) ALL</code>)
+just like the installed system, so the default <code>citadel</code> user can use
+<code>sudo</code> with the live password.</li>
+<li><code>cit install</code> now accepts multiple packages and package groups in one
+invocation, resolves virtual <code>provides</code> dependencies, and uses the default
+repository/package choice for <code>-y</code> instead of prompting. <code>setup-desktop</code> now
+installs its desktop sets with <code>--deps full</code>, expands the <code>xfce4</code>,
+<code>xfce4-goodies</code> and <code>lxqt</code> groups correctly, uses <code>obconf-qt</code> for the
+Openbox set, and supports <code>-y</code>/<code>--noconfirm</code> for non-interactive installs.</li>
+<li><code>--alt</code> installs can now replace a symlink that points to a directory (such
+as <code>/var/run</code> from the <code>filesystem</code> package); only real directories are
+rejected as conflicts, and the replaced symlink is backed up and restored on
+removal.</li>
+<li>Virtual pseudo-filesystem cleanup recursively unmounts only mounted paths,
+removing spurious <code>umount</code> errors when bootstrap fails before mounting.</li>
+<li>Arch repository parsing no longer drops <code>%DEPENDS%</code> when <code>%PROVIDES%</code>
+appears earlier in a <code>.db</code> entry.</li>
+<li>Package archives whose filenames contain an epoch colon (for example
+<code>grub-2:2.16-1-…</code>) are extracted with <code>tar --force-local</code>.</li>
+<li><code>cit-mk iso</code> links shared libraries from <code>/lib</code> and <code>/usr/lib</code> into the
+glibc loader path (<code>/lib64</code>), so dynamically linked programs run without
+<code>ldconfig</code> or <code>/etc/ld.so.cache</code>.</li>
+<li><code>cit-mk iso</code> writes the image correctly when the temporary directory and the
+output path are on different filesystems.</li>
+<li>Explicitly requested image roots are resolved before dependency walks, so a
+virtual dependency such as <code>init-logind</code> no longer overrides an explicitly
+requested provider.</li>
+<li>Native Arch database digests (<code>sha256:…</code>) are accepted when verifying
+downloaded packages.</li>
+<li>Kernels installed under <code>/usr/lib/modules/*/vmlinuz</code> are found for ISO
+output, matching Arch packages that rely on a hook to populate <code>/boot</code>.</li>
+<li><code>cit-mk iso</code> fills the CA bundle and ignores runtime-only dangling symlinks
+(<code>/run</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>), and points <code>/usr/bin/init</code> at the image's
+actual init when possible.</li>
+<li>Versioned virtual dependencies (<code>name.so=version-arch</code>) now prefer the
+provider that advertises that exact version instead of an earlier bundled
+variant, preventing selection of a stale dependency chain.</li>
+<li><code>citstrap --dry-run</code> no longer executes <code>umount -R</code> against the target or
+attempts cleanup of filesystems it never mounted, so a full dry-run finishes
+without touching the host.</li>
+</ul>
+<h2 id="0-2-0-2026-11-30">[0.2.0] — 2026-11-30<a class="heading-anchor" href="#0-2-0-2026-11-30" aria-label="Permalink">#</a></h2>
+<h3 id="added-2">Added<a class="heading-anchor" href="#added-2" aria-label="Permalink">#</a></h3>
+<ul>
+<li>Source installation by name from AUR and Gentoo.</li>
+<li><code>[source/aur]</code> and <code>[source/gentoo]</code> configuration sections.</li>
+<li>Recursive source-dependency resolution with cycle detection.</li>
+<li>Binary fallback for name-only dependencies and <code>--prefer-source</code> to bypass it.</li>
+<li>Source-build artifact cache under <code>/citadel/cache/source/</code>, with
+<code>--cache-dir</code> and <code>--rebuild</code>.</li>
+<li>Gentoo <code>Manifest</code> SHA512 verification and <code>mirror://</code> distfile resolution.</li>
+<li>PKGBUILD checksum verification (<code>md5sums</code>, <code>sha1sums</code>, <code>sha256sums</code>,
+<code>sha512sums</code>, <code>b2sums</code>).</li>
+<li>Remote Gentoo eclass fetching and local Portage tree support.</li>
+<li><code>--no-deps</code>, <code>--test</code>, <code>--manifest</code>, <code>--use</code>, <code>--eclass-dir</code>, <code>--keep-build</code>
+and <code>--build-dir</code> flags for <code>sinstall</code>.</li>
+<li><code>-y</code> / <code>--noconfirm</code> for <code>autoremove</code>.</li>
+<li>Interactive numbered source selection when more than one <code>[source/…]</code>
+repository provides a requested name.</li>
+<li><code>cit registry-rebuild</code> now removes stale package and file records.</li>
+<li><code>cit-mk</code>, a repository maintenance tool for manifest rebuilds, <code>index.toml</code>
+generation and integrity verification.</li>
+<li><code>cit-mk lint</code>, repository-wide checks for dependency closure, conflicts,
+duplicate files, dangling symlinks and metadata quality.</li>
+<li><code>cit-mk iso</code>, a declarative image composer with dependency resolution,
+repository priorities and pins, flat-root staging, generated <code>/etc</code>, rootfs
+and bootable-ISO output, and lockfiles.</li>
+<li>GitHub Actions CI workflow.</li>
+</ul>
+<h3 id="changed-2">Changed<a class="heading-anchor" href="#changed-2" aria-label="Permalink">#</a></h3>
+<ul>
+<li><code>sinstal</code> is also available as <code>source-install</code>.</li>
+<li><code>--repo NAME</code> for <code>sinstall</code> now forces exactly that source instead of only
+reordering the search.</li>
+<li><code>cit clean --all</code> removes source-build artifacts as well as repository
+caches.</li>
+<li>CLI help now describes every command and flag.</li>
+<li><code>cit doctor</code> reports current registry entries instead of the append-only log
+size.</li>
+<li><code>cit install</code>, <code>cit remove</code> and <code>cit search</code> now use aligned tables, concise
+summaries and clearer prompts. Search is case-insensitive and shows
+repository, version, size and license columns.</li>
+<li>Version bumped to 0.2.0.</li>
+</ul>
+<h3 id="fixed-2">Fixed<a class="heading-anchor" href="#fixed-2" aria-label="Permalink">#</a></h3>
+<ul>
+<li>Ebuild <code>MAKEOPTS</code> now honours <code>-j</code> / <code>--jobs</code>.</li>
+<li>PKGBUILDs that use split packages fail with an explicit error instead of
+producing a partial package.</li>
+<li>AUR snapshot fallback removes a partially cloned directory first.</li>
+<li>Source cache lookups are architecture-aware.</li>
+<li>Stale registry entries from removed or deleted packages no longer show up in
+<code>doctor</code>, <code>autoremove</code> or dependency checks.</li>
+</ul>
+<h2 id="0-1-0">[0.1.0]<a class="heading-anchor" href="#0-1-0" aria-label="Permalink">#</a></h2>
+<ul>
+<li>Initial public alpha: multi-format binary installs, tiers, native hooks,
+package-manager compatibility shims and scoped launchers.</li>
+</ul>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+#!/bin/bash
+# CitadelOS setup-desktop — install a desktop environment on an existing system.
+#
+# Like Alpine's setup-desktop or FreeBSD's desktop installer, this script runs
+# on a CitadelOS system that is already installed.  It pulls a desktop set with
+# `cit install ... -t3 --alt` (system tier, merged into /) and enables the
+# display manager with systemd (or runit on legacy images).
+set -u
+
+DRY_RUN=0
+LIST_ONLY=0
+NOCONFIRM=0
+DESKTOP=""
+DISPLAY_MANAGER=""
+ENABLE_SERVICE=1
+DESKTOPS="lxqt xfce4 openbox"
+
+usage() {
+    cat <<'EOF'
+Usage: setup-desktop [OPTIONS]
+
+Install a desktop environment on an existing CitadelOS system with cit.  It
+presents a numbered menu when run without a desktop preset, installs the
+chosen package set into / (tier 3, --alt) and enables the display manager as a
+systemd service.
+
+Options:
+  --list                 List the available desktop sets and exit
+  --desktop NAME         Desktop to install: lxqt, xfce4 or openbox
+  --display-manager NAME Display manager: sddm or lightdm (default: chosen
+                         automatically or asked in the menu)
+  --no-service           Do not enable the display manager service
+  --dry-run              Print the commands without changing the system
+  -y, --noconfirm        Skip the final confirmation prompt
+  -h, --help             Show this help
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=1
+            ;;
+        --list)
+            LIST_ONLY=1
+            ;;
+        --desktop)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --desktop requires a name" >&2
+                exit 2
+            fi
+            DESKTOP="$1"
+            ;;
+        --desktop=*)
+            DESKTOP="${1#--desktop=}"
+            ;;
+        --display-manager)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --display-manager requires a name" >&2
+                exit 2
+            fi
+            DISPLAY_MANAGER="$1"
+            ;;
+        --display-manager=*)
+            DISPLAY_MANAGER="${1#--display-manager=}"
+            ;;
+        --no-service)
+            ENABLE_SERVICE=0
+            ;;
+        -y|--noconfirm)
+            NOCONFIRM=1
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "error: unknown option '$1'" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+desktop_valid() {
+    case "$1" in
+        lxqt|xfce4|openbox) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+if [ -n "$DESKTOP" ] && ! desktop_valid "$DESKTOP"; then
+    echo "error: unknown desktop '$DESKTOP' (available: $DESKTOPS)" >&2
+    exit 2
+fi
+
+if [ -n "$DISPLAY_MANAGER" ]; then
+    case "$DISPLAY_MANAGER" in
+        sddm|lightdm) ;;
+        *)
+            echo "error: unknown display manager '$DISPLAY_MANAGER' (available: sddm, lightdm)" >&2
+            exit 2
+            ;;
+    esac
+fi
+
+if [ "$LIST_ONLY" -eq 1 ]; then
+    printf '%-8s %-62s %s\n' "DESKTOP" "DESCRIPTION" "DISPLAY MANAGER"
+    printf '%-8s %-62s %s\n' "lxqt" "LXQt with Openbox, Firefox, audio, fonts and tools" "sddm"
+    printf '%-8s %-62s %s\n' "xfce4" "XFCE4 with goodies, terminal and common apps" "lightdm"
+    printf '%-8s %-62s %s\n' "openbox" "Minimal Openbox with tint2, kitty and Firefox" "sddm"
+    exit 0
+fi
+
+if [ "$DRY_RUN" -eq 0 ] && [ "$(id -u)" -ne 0 ]; then
+    echo "error: setup-desktop must run as root; try: sudo setup-desktop" >&2
+    exit 1
+fi
+
+if ! command -v cit >/dev/null 2>&1; then
+    echo "error: cit was not found in PATH" >&2
+    exit 1
+fi
+
+IS_SYSTEMD=0
+IS_RUNIT=0
+if [ -d /run/systemd/system ] || [ -e /usr/lib/systemd/systemd ]; then
+    IS_SYSTEMD=1
+elif [ -d /etc/runit ] || [ -e /sbin/runit-init ]; then
+    IS_RUNIT=1
+fi
+if [ "$IS_SYSTEMD" -eq 0 ] && [ "$IS_RUNIT" -eq 0 ] && [ "$DRY_RUN" -eq 0 ]; then
+    echo "error: could not detect systemd or runit on this system" >&2
+    exit 1
+fi
+
+declare -A DESKTOP_PACKAGES=(
+    [lxqt]="lxqt openbox sddm breeze-icons papirus-icon-theme xorg-server xorg-xinit mesa xdg-user-dirs pipewire pipewire-pulse wireplumber alsa-utils git btop tmux ripgrep fd fzf zsh unzip 7zip firefox kitty qalculate-gtk mpv feh lximage-qt ark gparted pavucontrol ttf-jetbrains-mono ttf-firacode-nerd noto-fonts noto-fonts-emoji"
+    [xfce4]="xfce4 xfce4-goodies lightdm lightdm-gtk-greeter breeze-icons papirus-icon-theme xorg-server xorg-xinit mesa xdg-user-dirs pipewire pipewire-pulse wireplumber alsa-utils firefox kitty qalculate-gtk mpv feh pavucontrol ttf-jetbrains-mono ttf-firacode-nerd noto-fonts noto-fonts-emoji"
+    [openbox]="openbox obconf-qt tint2 lxpanel breeze-icons papirus-icon-theme xorg-server xorg-xinit mesa xdg-user-dirs pipewire pipewire-pulse wireplumber alsa-utils sddm kitty firefox ttf-jetbrains-mono ttf-firacode-nerd noto-fonts noto-fonts-emoji"
+)
+declare -A DEFAULT_MANAGER=([lxqt]=sddm [xfce4]=lightdm [openbox]=sddm)
+
+desktop_description() {
+    case "$1" in
+        lxqt) printf 'LXQt with Openbox, Firefox, audio, fonts and tools' ;;
+        xfce4) printf 'XFCE4 with goodies, terminal and common apps' ;;
+        openbox) printf 'Minimal Openbox with tint2, kitty and Firefox' ;;
+    esac
+}
+
+choose() {
+    local title="$1" default_index="$2"
+    shift 2
+    local -a values=() labels=()
+    local item value label i answer count
+    CHOICE=""
+    for item in "$@"; do
+        if [[ "$item" == *"|"* ]]; then
+            value="${item%%|*}"
+            label="${item#*|}"
+        else
+            value="$item"
+            label="$item"
+        fi
+        values+=("$value")
+        labels+=("$label")
+    done
+    count="${#values[@]}"
+    if ! [[ "$default_index" =~ ^[0-9]+$ ]] || [ "$default_index" -lt 1 ] || [ "$default_index" -gt "$count" ]; then
+        default_index=1
+    fi
+    while :; do
+        printf '\n%s\n' "$title" >&2
+        for ((i = 0; i < count; i++)); do
+            if [ "$((i + 1))" -eq "$default_index" ]; then
+                printf '  %d) %s  [default]\n' "$((i + 1))" "${labels[$i]}" >&2
+            else
+                printf '  %d) %s\n' "$((i + 1))" "${labels[$i]}" >&2
+            fi
+        done
+        printf 'Select 1-%d [%d]: ' "$count" "$default_index" >&2
+        if ! IFS= read -r answer; then
+            echo >&2
+            return 1
+        fi
+        answer="${answer:-$default_index}"
+        if [[ "$answer" =~ ^[0-9]+$ ]] && [ "$answer" -ge 1 ] && [ "$answer" -le "$count" ]; then
+            CHOICE="${values[$((answer - 1))]}"
+            return 0
+        fi
+        printf 'Enter a number from 1 to %d.\n' "$count" >&2
+    done
+}
+
+pick() {
+    local var="$1"
+    shift
+    if ! choose "$@"; then
+        echo "Desktop setup cancelled." >&2
+        exit 1
+    fi
+    printf -v "$var" '%s' "$CHOICE"
+}
+
+choose_yn() {
+    local question="$1" default="${2:-n}" default_index=1
+    if [ "$default" = "y" ]; then
+        default_index=2
+    fi
+    if ! choose "$question" "$default_index" "n|No" "y|Yes"; then
+        echo "Desktop setup cancelled." >&2
+        exit 1
+    fi
+    [ "$CHOICE" = "y" ]
+}
+
+echo "CitadelOS desktop setup"
+echo "======================="
+
+if [ -n "$DESKTOP" ] && [ -z "$DISPLAY_MANAGER" ]; then
+    DISPLAY_MANAGER="${DEFAULT_MANAGER[$DESKTOP]}"
+fi
+
+if [ -z "$DESKTOP" ]; then
+    pick DESKTOP "Desktop environment" 1 \
+        "lxqt|LXQt — $(desktop_description lxqt)" \
+        "xfce4|XFCE4 — $(desktop_description xfce4)" \
+        "openbox|Openbox — $(desktop_description openbox)"
+    DISPLAY_MANAGER="${DEFAULT_MANAGER[$DESKTOP]}"
+fi
+
+if [ -z "$DISPLAY_MANAGER" ]; then
+    if [ "${DEFAULT_MANAGER[$DESKTOP]}" = "lightdm" ]; then
+        pick DISPLAY_MANAGER "Display manager" 2 \
+            "sddm|SDDM" \
+            "lightdm|LightDM"
+    else
+        pick DISPLAY_MANAGER "Display manager" 1 \
+            "sddm|SDDM" \
+            "lightdm|LightDM"
+    fi
+fi
+
+read -ra PACKAGES <<<"${DESKTOP_PACKAGES[$DESKTOP]}"
+
+# runit images keep the display manager service in a separate companion
+# package; systemd units ship with sddm/lightdm themselves.
+if [ "$ENABLE_SERVICE" -eq 1 ] && [ "$IS_RUNIT" -eq 1 ]; then
+    if [ "$DISPLAY_MANAGER" = "sddm" ]; then
+        PACKAGES+=("sddm-runit")
+    elif [ "$DISPLAY_MANAGER" = "lightdm" ]; then
+        PACKAGES+=("lightdm-runit")
+    fi
+fi
+
+# Remove duplicates while preserving order.
+declare -A SEEN=()
+UNIQUE_PACKAGES=()
+for package in "${PACKAGES[@]}"; do
+    if [ -z "${SEEN[$package]+x}" ]; then
+        SEEN[$package]=1
+        UNIQUE_PACKAGES+=("$package")
+    fi
+done
+PACKAGES=("${UNIQUE_PACKAGES[@]}")
+
+# Batch the packages so the command line and output stay readable.
+BATCH_SIZE=12
+BATCHES=()
+current_batch=""
+current_count=0
+for package in "${PACKAGES[@]}"; do
+    current_batch="${current_batch:+$current_batch }$package"
+    current_count="$((current_count + 1))"
+    if [ "$current_count" -ge "$BATCH_SIZE" ]; then
+        BATCHES+=("$current_batch")
+        current_batch=""
+        current_count=0
+    fi
+done
+if [ -n "$current_batch" ]; then
+    BATCHES+=("$current_batch")
+fi
+
+enable_service_systemd() {
+    local service="$1"
+    local unit="$service.service"
+    local wants="/etc/systemd/system/multi-user.target.wants"
+    local source=""
+
+    for candidate in "/etc/systemd/system/$unit" "/usr/lib/systemd/system/$unit"; do
+        if [ -f "$candidate" ]; then
+            source="$candidate"
+            break
+        fi
+    done
+
+    if [ "$DRY_RUN" -eq 1 ]; then
+        if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+            echo "systemctl enable $unit"
+        else
+            echo "mkdir -p $wants"
+            echo "ln -sf ${source:-/usr/lib/systemd/system/$unit} $wants/$unit"
+        fi
+        return 0
+    fi
+
+    if [ -z "$source" ]; then
+        echo "warning: systemd unit '$unit' is not installed" >&2
+        return 1
+    fi
+
+    if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+        systemctl enable "$unit"
+    else
+        mkdir -p "$wants" || return 1
+        if [ -d "$wants/$unit" ] && [ ! -L "$wants/$unit" ]; then
+            echo "warning: $wants/$unit is a directory, not replacing it" >&2
+            return 1
+        fi
+        ln -sf "$source" "$wants/$unit" || return 1
+    fi
+    echo "Enabled systemd service: $unit"
+}
+
+enable_service_runit() {
+    local service="$1"
+    local source="/etc/runit/sv/$service"
+    local default_dir="/etc/runit/runsvdir/default"
+    local link="$default_dir/$service"
+
+    if [ ! -d "$source" ]; then
+        echo "warning: runit service '$service' is not installed (looked for $source)" >&2
+        return 1
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+        if [ ! -d "$default_dir" ]; then
+            echo "mkdir -p $default_dir"
+        fi
+        if [ -L "$link" ] || [ -e "$link" ]; then
+            echo "rm -f $link"
+        fi
+        echo "ln -s $source $link"
+        return 0
+    fi
+    if [ ! -d "$default_dir" ]; then
+        mkdir -p "$default_dir" || return 1
+    fi
+    if [ -L "$link" ] || [ -e "$link" ]; then
+        if [ -d "$link" ] && [ ! -L "$link" ]; then
+            echo "warning: $link is a directory, not replacing it" >&2
+            return 1
+        fi
+        rm -f "$link" || return 1
+    fi
+    ln -s "$source" "$link"
+    echo "Enabled runit service: $service"
+}
+
+enable_service() {
+    local service="$1"
+    if [ "$IS_SYSTEMD" -eq 1 ] || { [ "$IS_RUNIT" -eq 0 ] && [ "$DRY_RUN" -eq 1 ]; }; then
+        enable_service_systemd "$service"
+    elif [ "$IS_RUNIT" -eq 1 ]; then
+        enable_service_runit "$service"
+    else
+        echo "error: cannot enable $service without systemd or runit" >&2
+        return 1
+    fi
+}
+
+echo
+echo "Desktop:       $DESKTOP"
+if [ "$ENABLE_SERVICE" -eq 1 ]; then
+    echo "Display manager: $DISPLAY_MANAGER"
+else
+    echo "Display manager: not enabled (--no-service)"
+fi
+echo "Packages:      ${#PACKAGES[@]}"
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    echo
+    echo "Dry run; commands that would run:"
+    for batch in "${BATCHES[@]}"; do
+        printf 'cit install %s -t3 --alt -y --deps full\n' "$batch"
+    done
+    if [ "$ENABLE_SERVICE" -eq 1 ]; then
+        enable_service "$DISPLAY_MANAGER" || true
+    fi
+    exit 0
+fi
+
+if [ "$ENABLE_SERVICE" -eq 1 ] && [ "$NOCONFIRM" -eq 0 ]; then
+    if ! choose_yn "Install $DESKTOP and enable $DISPLAY_MANAGER?" y; then
+        echo "Desktop setup cancelled."
+        exit 1
+    fi
+fi
+
+echo
+echo "Installing $DESKTOP desktop packages with cit..."
+for batch in "${BATCHES[@]}"; do
+    # shellcheck disable=SC2086
+    if ! cit install $batch -t3 --alt -y --deps full; then
+        echo "error: cit install failed for: $batch" >&2
+        exit 1
+    fi
+done
+
+if [ "$ENABLE_SERVICE" -eq 1 ]; then
+    echo
+    echo "Enabling the display manager..."
+    if ! enable_service "$DISPLAY_MANAGER"; then
+        echo "error: could not enable $DISPLAY_MANAGER; make sure the display manager package is installed" >&2
+        exit 1
+    fi
+    echo
+    if [ "$IS_SYSTEMD" -eq 1 ] || { [ "$IS_RUNIT" -eq 0 ] && [ "$DRY_RUN" -eq 1 ]; }; then
+        echo "Start it with: sudo systemctl start $DISPLAY_MANAGER.service (or reboot)."
+    else
+        echo "Start it with: sudo sv start $DISPLAY_MANAGER (or reboot)."
+    fi
+else
+    echo
+    echo "Start your session manually, or enable a display manager later."
+fi
+
+echo "Desktop setup finished."

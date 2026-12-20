@@ -1,0 +1,35 @@
+[package]
+name = "cit-mk"
+version = "0.2.0"
+edition = "2021"
+description = "CitadelOS package, repository and image tooling"
+repository = "https://github.com/spazmatizm-bit/cit"
+readme = "README.md"
+rust-version = "1.82"
+
+[[bin]]
+name = "cit-mk"
+path = "src/main.rs"
+
+[dependencies]
+# Reuse the package manager's repository parsers and download layer instead of
+# reimplementing native package metadata in the image composer.
+cit = { path = ".." }
+anyhow = "1.0"
+clap = { version = "4.4", features = ["derive"] }
+colored = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+sha2 = "0.10"
+tar = "0.4"
+toml = "0.8"
+walkdir = "2.4"
+zstd = "0.13"
+indicatif = "0.17"
+rayon = "1.10"
+flate2 = "1"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

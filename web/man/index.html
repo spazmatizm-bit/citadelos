@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual pages — CitadelOS</title>
+  <meta name="description" content="Manual pages for CIT, the CitadelOS installer stages and cit-mk.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> Manuals</span>
+          </div>
+        </div>
+
+        <article class="doc-article manual-index">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual pages</p>
+            <h1>Manual pages</h1>
+            <p class="handbook-lede">The same reference pages installed under <code>/usr/share/man/man1/</code> in CitadelOS, rendered for the browser.</p>
+          </header>
+
+          <div class="manual-grid">
+            <a class="manual-card" href="cit.html">
+              <span class="manual-card-title">cit(1)</span>
+              <span class="manual-card-desc">Universal package manager: repositories, host installs, source builds and compatibility.</span>
+            </a>
+            <a class="manual-card" href="cit-installer.html">
+              <span class="manual-card-title">cit-installer(1)</span>
+              <span class="manual-card-desc">Numbered-menu interactive installer wizard for CitadelOS, including dual-boot.</span>
+            </a>
+            <a class="manual-card" href="setup-desktop.html">
+              <span class="manual-card-title">setup-desktop(1)</span>
+              <span class="manual-card-desc">Install LXQt, XFCE4 or Openbox on an existing CitadelOS system with cit.</span>
+            </a>
+            <a class="manual-card" href="cit-bootstrap.html">
+              <span class="manual-card-title">cit-bootstrap(1)</span>
+              <span class="manual-card-desc">First installer stage: storage plan, downloads, extraction, fstab and state.</span>
+            </a>
+            <a class="manual-card" href="cit-chroot.html">
+              <span class="manual-card-title">cit-chroot(1)</span>
+              <span class="manual-card-desc">Second installer stage: users, initramfs, bootloader, Secure Boot and systemd services.</span>
+            </a>
+            <a class="manual-card" href="cit-mk.html">
+              <span class="manual-card-title">cit-mk(1)</span>
+              <span class="manual-card-desc">Repository maintenance, package manifests, rootfs composition and live ISOs.</span>
+            </a>
+          </div>
+
+          <div class="callout">
+            <p>From a running CitadelOS system you can read the roff originals with
+            <code>man cit</code>, <code>man cit-installer</code>, <code>man setup-desktop</code>,
+            <code>man cit-bootstrap</code>, <code>man cit-chroot</code> or <code>man cit-mk</code>.</p>
+          </div>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>

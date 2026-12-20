@@ -1,0 +1,51 @@
+[package]
+name = "cit"
+version = "0.2.0"
+edition = "2021"
+description = "Universal Linux package manager with native-format compatibility and source builds"
+repository = "https://github.com/spazmatizm-bit/cit"
+readme = "README.md"
+rust-version = "1.82"
+
+[dependencies]
+# Package formats
+rpm = "0.28"
+libc = "0.2"
+
+# CLI
+clap = { version = "4.4", features = ["derive"] }
+
+# HTTP downloads
+reqwest = { version = "0.11", default-features = false, features = ["blocking", "stream", "rustls-tls"] }
+
+# Archives
+tar = "0.4"
+flate2 = "1.0"
+zstd = "0.13"
+
+# Configuration
+toml = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Terminal output
+indicatif = "0.17"
+colored = "2.0"
+console = "0.15"
+
+# RPM metadata
+quick-xml = { version = "0.36", features = ["serialize"] }
+
+# Source builds: Gentoo Manifest verification
+sha2 = "0.10"
+
+# Parallel downloads
+rayon = "1.10"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

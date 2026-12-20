@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIT Reference — CitadelOS</title>
+  <meta name="description" content="CIT reference manual: features, installation, commands, host installs, source builds, configuration, hooks, compatibility and troubleshooting.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="index.html#news">News</a>
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="readme.html" class="handbook-title-link">CIT Reference</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#install">Install</a></li>
+              <li><a href="#quick-start">Quick start</a></li>
+              <li><a href="#commands">Commands</a></li>
+              <li><a href="#manual-pages">Manual pages</a></li>
+              <li><a href="#website">Website</a></li>
+              <li><a href="#installer">Installer</a></li>
+              <li><a href="#setup-desktop">setup-desktop</a></li>
+              <li><a href="#host-installation">Host installation</a></li>
+              <li><a href="#source-builds-cit-sinstall">Source builds (<code>cit sinstall</code>)</a></li>
+              <li><a href="#building-citpkg-packages">Building <code>.citpkg</code> packages</a></li>
+              <li><a href="#configuration">Configuration</a></li>
+              <li><a href="#package-hooks">Package hooks</a></li>
+              <li><a href="#built-in-package-manager-compatibility">Built-in package-manager compatibility</a></li>
+              <li><a href="#download-verification">Download verification</a></li>
+              <li><a href="#safety">Safety</a></li>
+              <li><a href="#troubleshooting">Troubleshooting</a></li>
+              <li><a href="#directory-structure">Directory structure</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="handbook.html">Handbook</a></li>
+              <li><a href="readme.html">CIT Reference</a></li>
+              <li><a href="cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+              <li><a href="man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="index.html#docs">Documentation</a> <span aria-hidden="true">/</span> CIT Reference</span>
+          </div>
+        </div>
+
+        <article class="doc-article">
+<h1 id="cit-citadel-package-manager">CIT — Citadel Package Manager<a class="heading-anchor" href="#cit-citadel-package-manager" aria-label="Permalink">#</a></h1>
+<p><strong>One package manager for every Linux distribution.</strong></p>
+<p>CIT installs packages from Arch, Debian, RPM, XBPS and APK repositories,
+merges them into the live host filesystem, runs each format's native lifecycle
+hooks, and can build packages from source — without depending on the host's
+package manager.</p>
+<p>Current version: <strong>0.2.0</strong>.</p>
+<h2 id="features">Features<a class="heading-anchor" href="#features" aria-label="Permalink">#</a></h2>
+<ul>
+<li>Multi-format support: Arch (pacman), Debian (apt), RPM (dnf/yum), XBPS
+(xbps), APK (apk)</li>
+<li>Search packages across all configured repositories</li>
+<li>Install, remove, upgrade and update packages</li>
+<li>Build and install from source: ebuilds, PKGBUILDs, plain source trees, AUR
+and Gentoo by name</li>
+<li>Native package hooks (scriptlets) for every format, with visible output</li>
+<li>Built-in <code>dpkg</code> / <code>pacman</code> / <code>apk</code> / <code>xbps</code> / <code>rpm</code> compatibility — installs
+native packages on systems with no package manager</li>
+<li>Host-merged installs with per-file ownership tracking and backups</li>
+<li>Automatic rollback and restoration of overwritten host files</li>
+<li>Download verification against repository checksums</li>
+<li>Works on almost every distribution because it does not need a host package
+manager</li>
+</ul>
+<h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Permalink">#</a></h2>
+<h3 id="prebuilt-binary">Prebuilt binary<a class="heading-anchor" href="#prebuilt-binary" aria-label="Permalink">#</a></h3>
+<pre><code class="language-sh">curl -L https://github.com/spazmatizm-bit/cit/releases/latest/download/cit -o cit
+chmod +x cit
+sudo mv cit /usr/local/bin/
+</code></pre>
+<h3 id="build-from-source">Build from source<a class="heading-anchor" href="#build-from-source" aria-label="Permalink">#</a></h3>
+<p>Requires Rust 1.82 or newer.</p>
+<pre><code class="language-sh">git clone https://github.com/spazmatizm-bit/cit
+cd cit
+cargo build --release
+sudo install -m 755 target/release/cit /usr/local/bin/cit
+sudo install -m 755 target/release/cit-bootstrap /usr/local/bin/cit-bootstrap
+sudo install -m 755 target/release/cit-chroot /usr/local/bin/cit-chroot
+sudo install -m 755 scripts/cit-installer /usr/local/bin/cit-installer
+sudo install -m 755 scripts/setup-desktop /usr/local/bin/setup-desktop
+sudo install -Dm644 man/cit.1 /usr/share/man/man1/cit.1
+sudo install -Dm644 man/cit-installer.1 /usr/share/man/man1/cit-installer.1
+sudo install -Dm644 man/setup-desktop.1 /usr/share/man/man1/setup-desktop.1
+sudo install -Dm644 man/cit-bootstrap.1 /usr/share/man/man1/cit-bootstrap.1
+sudo install -Dm644 man/cit-chroot.1 /usr/share/man/man1/cit-chroot.1
+</code></pre>
+<p>CIT creates <code>/citadel/</code> on first run and does not modify the host package
+database.</p>
+<h2 id="quick-start">Quick start<a class="heading-anchor" href="#quick-start" aria-label="Permalink">#</a></h2>
+<pre><code class="language-sh">cit search firefox
+cit install firefox
+cit list
+cit update
+cit remove firefox
+</code></pre>
+<h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Permalink">#</a></h2>
+<p>| Command | What it does |
+|---------|--------------|
+| <code>cit search &lt;pattern&gt;</code> | Search every configured repository |
+| <code>cit install &lt;package&gt;...</code> | Install binary packages or package groups |
+| <code>cit remove &lt;package&gt;</code> | Remove an installed package |
+| <code>cit upgrade &lt;package&gt;</code> | Upgrade one package |
+| <code>cit update</code> | Upgrade all installed packages |
+| <code>cit list</code> | List installed packages |
+| <code>cit count</code> | Print only the number of installed packages |
+| <code>cit refresh-repos</code> | Refresh repository metadata caches |
+| <code>cit registry-rebuild</code> | Rebuild the registry from installed trees |
+| <code>cit doctor</code> | Check system integrity and report problems |
+| <code>cit news</code> | Show recent package activity |
+| <code>cit essential</code> | Manage essential packages |
+| <code>cit build</code> | Build a <code>.citpkg</code> from a directory |
+| <code>cit build-init</code> | Create a new <code>.citpkg</code> template |
+| <code>cit autoremove</code> | Remove orphaned auto-installed dependencies |
+| <code>cit clean</code> | Clean package and repository caches |
+| <code>cit fix</code> | Repair interrupted transactions and stale state |
+| <code>cit generate-conf</code> | Write a default <code>~/.cit.conf</code> |</p>
+<p><code>cit -x</code> enables the experimental <code>sinstall</code> command. The installer is split
+into the separate programs <code>cit-bootstrap</code> and <code>cit-chroot</code> (see below).</p>
+<p>Common flags:</p>
+<ul>
+<li><code>-y</code> / <code>--noconfirm</code> — never prompt (<code>install</code>, <code>remove</code>, <code>upgrade</code>,
+<code>update</code>, <code>autoremove</code>, <code>sinstall</code>)</li>
+<li><code>-t</code> / <code>--tier N</code> and <code>--alt</code> — legacy flags accepted for compatibility and ignored</li>
+<li><code>-r</code> / <code>--repo NAME</code> — force a repository</li>
+<li><code>--deps none|shallow|full</code> — dependency mode for <code>install</code></li>
+<li><code>cit install</code> accepts several package names at once and expands package
+groups such as <code>lxqt</code>, <code>xfce4</code> and <code>xfce4-goodies</code></li>
+<li><code>--dry-run</code> — show what would happen without changing anything (<code>install</code>)</li>
+<li><code>--force</code> — remove even when dependency checks fail (<code>remove</code>)</li>
+</ul>
+<p><code>cit count</code> prints a single integer and nothing else.  The CitadelOS fastfetch
+configuration uses it in a <code>command</code> module, so the live image reports how many
+packages were installed through CIT instead of relying on the host package
+database.</p>
+<h2 id="manual-pages">Manual pages<a class="heading-anchor" href="#manual-pages" aria-label="Permalink">#</a></h2>
+<p>The repository ships man pages under <code>man/</code>:</p>
+<pre><code class="language-sh">man ./man/cit.1
+man ./man/cit-installer.1
+man ./man/setup-desktop.1
+man ./man/cit-bootstrap.1
+man ./man/cit-chroot.1
+man ./man/cit-mk.1
+</code></pre>
+<h2 id="website">Website<a class="heading-anchor" href="#website" aria-label="Permalink">#</a></h2>
+<p>The static CitadelOS website lives under <code>web/</code>: <code>index.html</code> is the homepage
+and <code>handbook.html</code> is the Void-style guide. Documentation pages are rendered
+to HTML (<code>readme.html</code>, <code>cit-mk.html</code>, <code>changelog.html</code>, <code>man/*.html</code>) so they
+display with the site theme instead of raw Markdown or roff text. Preview from
+the repository root so relative links to the ISO and assets resolve:</p>
+<pre><code class="language-sh">python3 -m http.server 8000
+# open http://localhost:8000/web/
+# handbook: http://localhost:8000/web/handbook.html
+# CIT reference: http://localhost:8000/web/readme.html
+</code></pre>
+<p>After changing this README, the changelog, <code>cit-mk/README.md</code> or a man page,
+regenerate the HTML pages with <code>python3 web/tools/build_docs.py</code> (requires
+<code>cmark</code> and <code>groff</code>).</p>
+<h2 id="installer">Installer<a class="heading-anchor" href="#installer" aria-label="Permalink">#</a></h2>
+<p>The live image ships <code>cit-installer</code>, an interactive shell wizard that presents
+every choice as a numbered menu: target disk, firmware, installation mode
+(erase the disk or dual-boot), storage options, profile, bootloader and system
+identity. It then runs the two stages for you:</p>
+<pre><code class="language-sh">sudo cit-installer
+</code></pre>
+<p>Use <code>cit-installer --dry-run</code> to walk through the menus and print the generated
+commands without touching a disk. Select <strong>2) Install alongside an existing OS
+(dual-boot)</strong> in the installation mode menu to dual-boot; no flag is needed.</p>
+<p>Dual-boot mode keeps every existing partition, reuses the existing ESP at
+<code>/boot/efi</code> (or creates one from free space), appends the new CitadelOS
+partitions in unallocated space with <code>sfdisk</code>, and configures GRUB with
+<code>os-prober</code> so the other OS remains bootable. The wizard also asks whether to
+reuse an ESP or existing root partition, and whether to allocate all remaining
+space or a custom size. The same choices are available as optional presets for
+automation and scripting:</p>
+<pre><code class="language-sh">sudo cit-installer --dualboot --esp /dev/nvme0n1p1 --root-size 30720
+sudo cit-installer --dualboot --root-partition /dev/nvme0n1p5
+</code></pre>
+<p>Dual-boot UEFI installs require GPT; BIOS installs work on GPT or MBR. They
+use GRUB and do not support LUKS2, LVM or Secure Boot enrollment.</p>
+<h2 id="setup-desktop">setup-desktop<a class="heading-anchor" href="#setup-desktop" aria-label="Permalink">#</a></h2>
+<p>Installed systems ship <code>setup-desktop</code>, a small shell script in the spirit of
+Alpine's <code>setup-desktop</code> for adding a desktop to an existing system. Run it as
+root from a text console or SSH session:</p>
+<pre><code class="language-sh">sudo setup-desktop
+</code></pre>
+<p>It presents a numbered menu for the desktop set (LXQt, XFCE4 or Openbox) and
+display manager (SDDM or LightDM), installs the packages with
+<code>cit install ... -y --deps full</code> so they merge into <code>/</code>, and enables the display
+manager as a systemd service (<code>systemctl enable sddm.service</code> or
+<code>lightdm.service</code>). On legacy runit images it falls back to linking the
+service under <code>/etc/runit/runsvdir/default</code> and adding the matching
+<code>-runit</code> companion package. Use <code>setup-desktop --list</code> to see the sets and
+<code>setup-desktop --dry-run</code> to print the exact commands without changing the
+system. For a non-interactive install, pass a desktop and <code>-y</code>:</p>
+<pre><code class="language-sh">sudo setup-desktop --desktop xfce4 --display-manager lightdm -y
+</code></pre>
+<p>Underneath, the installer is split into two standalone executables,
+<code>cit-bootstrap</code> and <code>cit-chroot</code>, which communicate through
+<code>&lt;target&gt;/etc/citstrap/install.toml</code>. No <code>cit</code> subcommand can erase a disk.</p>
+<p><code>cit-bootstrap</code> resolves and downloads every package before touching storage,
+then either partitions/formats/mounts a disk (<code>--disk</code>) or installs into an
+already-mounted target (<code>--target PATH</code>, pacstrap style). It extracts the
+packages, writes <code>/etc/fstab</code>, and records the install state for the second
+stage.</p>
+<p><code>cit-chroot</code> reads that state and finishes the system: configuration, users,
+initramfs, bootloader, Secure Boot, and systemd services. GRUB needs a target
+disk (from the state or <code>--disk</code>); systemd-boot and rEFInd work from the mounted
+ESP.</p>
+<pre><code class="language-sh"># Guided full-screen wizard (no storage arguments, terminal required)
+sudo cit-bootstrap
+
+# Minimal encrypted UEFI system with LVM and Btrfs subvolumes
+sudo cit-bootstrap --disk /dev/nvme0n1 --uefi --encrypt --lvm \
+    --fs btrfs --btrfs-subvolumes --swap file:4096 \
+    --profile minimal --username citadel --unmount
+sudo cit-chroot --target /mnt --mount
+
+# Pacstrap-style install into an already-mounted target
+sudo cit-bootstrap --target /mnt --profile minimal
+sudo cit-chroot --target /mnt --bootloader systemd-boot
+
+# Inspect the exact plan without touching a disk
+cit-bootstrap --print-plan --spec cit-mk/examples/rootfs.toml \
+    --disk /dev/sda --bios
+</code></pre>
+<p>Both stages are organized around one validated install config, so the TUI,
+<code>--print-plan</code>, <code>--dry-run</code> and an unattended install all run the same plan.</p>
+<p>| Capability | Flag or spec section |
+|------------|----------------------|
+| Guided wizard | no arguments, or <code>--tui</code> |
+| LUKS2 encryption | <code>--encrypt</code>, <code>--luks-key</code>, <code>CITSTRAP_LUKS_PASSPHRASE</code> |
+| LVM | <code>--lvm</code> |
+| Btrfs subvolumes | <code>--fs btrfs --btrfs-subvolumes</code> |
+| Swap | <code>--swap none\|file\|partition\|zram[:MIB]</code> |
+| Bootloaders | <code>--bootloader grub\|systemd-boot\|refind</code> |
+| Secure Boot | <code>--secure-boot</code> (uses <code>sbctl</code>) |
+| Profiles | <code>--profile minimal\|desktop\|custom</code> (<code>desktop</code> = KDE Plasma) |
+| Extra packages/services | <code>--package</code>, <code>--service</code> |
+| Resumable downloads | re-run with <code>--resume</code>; archives are verified |
+| Offline install | <code>--offline</code> (repository and package caches) |
+| Fast mirrors | <code>--mirror URL</code>, <code>--jobs N</code> |
+| Install journal | <code>/var/cache/citstrap/install.log</code>, <code>chroot.log</code> |</p>
+<p>The defaults target Arch Linux's <code>core</code>, <code>extra</code> and <code>multilib</code> repositories
+plus the CachyOS <code>x86_64</code> repository, with systemd as the init system and the
+CachyOS kernel:</p>
+<p>| Flag | Default |
+|------|---------|
+| <code>--fs</code> | <code>ext4</code> (<code>btrfs</code> and <code>xfs</code> are also supported) |
+| <code>--init</code> | <code>systemd</code> |
+| <code>--kernel</code> | <code>linux-cachyos</code> |
+| <code>--repos</code> | <code>arch/core,arch/extra,arch/multilib,cachyos/cachyos</code> |
+| <code>--target</code> | <code>/mnt</code> |
+| <code>--timezone</code> | <code>UTC</code> |
+| <code>--locale</code> | <code>en_US.UTF-8</code> |</p>
+<p><code>--dry-run</code> resolves the full package closure and prints the disk commands
+without changing anything. A normal run downloads every package <em>before</em> the
+target disk is touched, so a network failure cannot leave a wiped machine with
+no system. If a mirror is unreachable, the last successful repository index is
+used instead of treating the repository as empty.</p>
+<h2 id="host-installation">Host installation<a class="heading-anchor" href="#host-installation" aria-label="Permalink">#</a></h2>
+<p>CIT merges packages directly into the live host filesystem (<code>/</code>). There are no
+isolated tier trees: <code>usr/bin/foo</code> becomes <code>/usr/bin/foo</code>, configuration lands
+in <code>/etc</code>, and package metadata is kept under <code>/citadel</code>:</p>
+<pre><code class="language-sh">sudo cit install ripgrep
+cit list
+sudo cit upgrade ripgrep
+sudo cit remove ripgrep
+</code></pre>
+<p>When a command needs root and you run it as a normal user, CIT asks for <code>sudo</code>
+automatically instead of aborting.</p>
+<p>Every installed package is recorded in the registry, along with every file it
+owns. <code>cit remove</code> deletes <strong>only the files recorded for that package</strong> and
+never removes <code>/</code> recursively. Files that existed before the install were
+backed up; removing the package puts them back and reports how many were
+restored.</p>
+<p>Safety rules:</p>
+<ul>
+<li>every destination is checked before anything is written;</li>
+<li>a file owned by another package aborts the install;</li>
+<li>an existing file is backed up first and restored if the merge fails; backups
+are kept until the package is removed, so the original file can come back;</li>
+<li>hooks and dependency metadata are stored under <code>/citadel/alt/&lt;pkg&gt;</code>, not
+inside the live tree;</li>
+<li><code>cit upgrade</code> updates host-merged packages in place and rolls back if the
+merge fails;</li>
+<li>dependencies already present on the host are detected through the registry
+and host package databases; legacy <code>/citadel/tN</code> entries remain readable and
+removable but are never created by new installs.</li>
+</ul>
+<p>Backups live under <code>/citadel/backups/alt/&lt;pkg&gt;/</code> and are removed once the
+package is removed and its original files restored.</p>
+<p>Legacy <code>-t</code>/<code>--tier</code> and <code>--alt</code> flags are still accepted so old scripts keep
+working, but installs always use the host-merge mode.</p>
+<h2 id="source-builds-cit-sinstall">Source builds (<code>cit sinstall</code>)<a class="heading-anchor" href="#source-builds-cit-sinstall" aria-label="Permalink">#</a></h2>
+<p><code>cit sinstall</code> builds a package from a recipe or a source tree and then installs
+the result through the same host-merge, hook and registry machinery as a
+binary package. It can also resolve a package <em>by name</em> from a configured
+source repository, build its dependencies recursively, and cache the resulting
+<code>.citpkg</code> artifacts. It is experimental, so pass <code>-x</code> (the <code>sinstal</code> spelling
+is accepted as an alias):</p>
+<pre><code class="language-sh">cit -x sinstall ./app-misc/hello/hello-1.0.ebuild   # Gentoo ebuild
+cit -x sinstall ./PKGBUILD                          # Arch PKGBUILD
+cit -x sinstall ./hello-1.0                         # source directory
+cit -x sinstall hello                               # AUR (default source order)
+cit -x sinstall app-misc/hello --repo gentoo        # Gentoo ebuild tree
+cit -x sinstall ./PKGBUILD -y                       # build and install on the host
+</code></pre>
+<p>Named installs use the <code>[source/…]</code> sections of <code>~/.cit.conf</code>. When more than
+one source repository can provide the name, <code>sinstall</code> shows a numbered
+selection just like a binary install:</p>
+<pre><code class="language-text">:: hello is available in 2 source repositories:
+
+   1) aur         hello-2.12.3-1         Prints Hello World and more
+   2) gentoo      app-misc/hello-2.12.3
+
+Enter a number (default=1):
+</code></pre>
+<p><code>--repo NAME</code> selects one source directly and is authoritative, while <code>-y</code>
+picks the first configured source without prompting. Installed dependencies are
+skipped; name-only dependencies may be installed from the configured binary
+repositories, while <code>category/package</code> atoms from Gentoo recipes are
+source-built so a same-named binary from another distribution is never
+substituted. Built artifacts are cached under <code>/citadel/cache/source/</code>
+(falling back to <code>~/.cache/cit/source/</code> when that is not writable). Run
+<code>cit clean --all</code> to remove cached source artifacts.</p>
+<p>The build runs in an isolated work directory, stages into a <code>D</code>-style image
+directory, writes a <code>CITPKG</code> manifest, packs a <code>.citpkg</code>, and then calls the
+normal local installer. The target is not installed until its build has
+succeeded.</p>
+<p>| Flag | Meaning |
+|------|---------|
+| <code>-t/--tier N</code>, <code>--alt</code> | accepted for compatibility and ignored |
+| <code>-y/--noconfirm</code> | never prompt |
+| <code>--build-dir DIR</code> | where build trees are created (default <code>/tmp/cit-build</code>) |
+| <code>--keep-build</code> | keep the build tree for inspection |
+| <code>-j/--jobs N</code> | parallel build jobs (default 2) |
+| <code>--use flag1,flag2</code> | enabled USE flags for ebuilds |
+| <code>--eclass-dir DIR</code> | use an external Gentoo eclass directory |
+| <code>--no-deps</code> | do not build or install dependencies |
+| <code>--prefer-source</code> | build dependencies from source even when binaries exist |
+| <code>--rebuild</code> | ignore cached <code>.citpkg</code> artifacts |
+| <code>--cache-dir DIR</code> | override the source artifact cache |
+| <code>--test</code> | run test phases when the recipe defines them |
+| <code>--manifest FILE</code> | explicit Manifest for ebuild source verification |</p>
+<h3 id="ebuilds">Ebuilds<a class="heading-anchor" href="#ebuilds" aria-label="Permalink">#</a></h3>
+<p>Ebuilds are bash recipes written against the Portage API. CIT ships a
+Portage-shaped environment (<code>ebuild_env.sh</code>) plus a small bundled eclass set
+(<code>toolchain-funcs</code>, <code>flag-o-matic</code>, <code>multilib</code>, <code>autotools</code>, <code>cmake</code>, <code>meson</code>,
+<code>ninja-utils</code>, <code>multiprocessing</code>, <code>desktop</code>, <code>xdg</code>, <code>bash-completion-r1</code>,
+<code>wrapper</code>, <code>systemd</code>, <code>tmpfiles</code>, <code>user</code>, <code>readme.gentoo-r1</code>). <code>inherit</code> falls
+back to <code>--eclass-dir</code> when an eclass is not bundled. Named installs from a
+remote Gentoo tree fetch any other inherited eclasses automatically, along with
+the ebuild's <code>Manifest</code> and <code>files/</code> payloads; distfiles are verified against
+the Manifest's SHA512 sums.</p>
+<p>Supported pieces:</p>
+<ul>
+<li>variables: <code>P</code>, <code>PF</code>, <code>PV</code>, <code>PR</code>, <code>PVR</code>, <code>PN</code>, <code>CATEGORY</code>, <code>S</code>, <code>WORKDIR</code>,
+<code>D</code>, <code>ED</code>, <code>ROOT</code>, <code>EPREFIX</code>, <code>DISTDIR</code>, <code>FILESDIR</code>, <code>CHOST</code>, <code>CBUILD</code>,
+<code>CFLAGS</code>, <code>CXXFLAGS</code>, <code>LDFLAGS</code>, <code>USE</code>, <code>IUSE</code>, <code>MAKEOPTS</code>;</li>
+<li>helpers: <code>die</code>, <code>use</code>, <code>usex</code>, <code>use_enable</code>, <code>use_with</code>, <code>dobin</code>, <code>dosbin</code>,
+<code>doins</code>, <code>doexe</code>, <code>dolib*</code>, <code>dodoc</code>, <code>doman</code>, <code>dosym</code>, <code>dodir</code>, <code>fperms</code>,
+<code>econf</code>, <code>emake</code>, <code>einstall</code>, <code>unpack</code>, <code>eapply</code>, <code>get_libdir</code>, <code>tc-get*</code>;</li>
+<li>default phases: <code>src_unpack</code>, <code>src_prepare</code>, <code>src_configure</code>, <code>src_compile</code>,
+<code>src_install</code> (autotools, CMake, Meson and plain Makefile projects);</li>
+<li><code>pkg_preinst</code>, <code>pkg_postinst</code>, <code>pkg_prerm</code>, <code>pkg_postrm</code> become CIT
+<code>pre-install</code>, <code>post-install</code>, <code>pre-remove</code> and <code>post-remove</code> hooks;</li>
+<li><code>RDEPEND</code> is evaluated with the active USE flags and stored as runtime
+dependencies.</li>
+</ul>
+<p>Not supported: <code>emerge</code>, slots, profiles, <code>--sync</code>, use-flag masking and the
+full Portage dependency solver. Unsupported constructs fail loudly instead of
+silently producing a broken package.</p>
+<h3 id="pkgbuilds-and-plain-source-trees">PKGBUILDs and plain source trees<a class="heading-anchor" href="#pkgbuilds-and-plain-source-trees" aria-label="Permalink">#</a></h3>
+<p><code>PKGBUILD</code> recipes run with a makepkg-shaped environment (<code>$srcdir</code>,
+<code>$pkgdir</code>, <code>$startdir</code>, <code>prepare</code>/<code>build</code>/<code>package</code>, and the <code>pre_*</code>/<code>post_*</code>
+scriptlet functions). Source archives are verified against <code>md5sums</code>,
+<code>sha1sums</code>, <code>sha256sums</code>, <code>sha512sums</code> or <code>b2sums</code> before extraction. A plain
+source directory is detected automatically: <code>configure</code> (autotools),
+<code>CMakeLists.txt</code>, <code>meson.build</code>, <code>Cargo.toml</code>, <code>go.mod</code>, or a
+<code>Makefile</code>/<code>GNUmakefile</code>.</p>
+<p>Split PKGBUILDs (<code>pkgname=(…)</code> with <code>package_*</code> functions) are not supported
+yet; <code>sinstall</code> fails with an explicit error instead of producing a partial
+package. VCS (<code>pkgver()</code>) recipes build from the current checkout.</p>
+<h2 id="building-citpkg-packages">Building <code>.citpkg</code> packages<a class="heading-anchor" href="#building-citpkg-packages" aria-label="Permalink">#</a></h2>
+<p>A <code>.citpkg</code> is a zstd-compressed tar archive with a <code>CITPKG</code> manifest, a
+<code>data/</code> payload, and optional <code>hooks/</code>, <code>services/</code> and <code>mtree/</code> directories.</p>
+<pre><code class="language-sh">cit build-init mypkg          # create a template
+cd mypkg
+# edit CITPKG and put files under data/
+cit build                     # -&gt; mypkg-1.0.0.citpkg
+cit install ./mypkg-1.0.0.citpkg
+</code></pre>
+<p><code>cit build --dir DIR --output FILE</code> builds another tree, and
+<code>--manifest FILE</code> uses an external manifest. The generated template documents
+the hook phases and the environment passed to them.</p>
+<p>Repository maintenance and image composition are handled by the separate
+<code>cit-mk</code> tool. See <a href="cit-mk.html"><code>cit-mk/README.md</code></a> for manifest rebuilds,
+<code>index.toml</code> generation, integrity verification, repository linting and
+declarative rootfs/ISO builds.</p>
+<pre><code class="language-sh">cit-mk lint --repo ~/Documents/CitadelOS/citadelrepo/core
+cit-mk iso  --spec citadel.toml --check
+cit-mk iso  --spec citadel.toml --lock citadel.lock
+# Build the canonical CitadelOS 0.1 live ISO (Arch + systemd + CachyOS):
+cit-mk iso  --spec cit-mk/examples/citadelos.toml -j8 --force
+</code></pre>
+<p><code>cit-mk/examples/citadelos.toml</code> is the one canonical CitadelOS 0.1 live ISO
+spec, and <code>cit-mk/examples/rootfs.toml</code> describes the installed target root.
+Users can copy either spec and edit it to build custom images with <code>cit-mk</code>.
+<code>cit-mk iso</code> accepts both local <code>.citpkg</code> repositories and native Arch/CachyOS
+repositories (<code>type = &quot;arch&quot;</code>), so an image can be built without the private
+Citadel repository. Native packages are cached under
+<code>/citadel/cache/cit-mk-packages</code>. The canonical ISO output is
+<code>out/CitadelOS-0.1-x86_64.iso</code>; the live root is SquashFS, mounted through a
+small initramfs, so it boots in a 1 GiB guest.</p>
+<h2 id="configuration">Configuration<a class="heading-anchor" href="#configuration" aria-label="Permalink">#</a></h2>
+<p>Configuration file: <code>~/.cit.conf</code></p>
+<p>Supported repository types:</p>
+<ul>
+<li><code>arch</code> - Arch Linux and CachyOS</li>
+<li><code>deb</code> - Debian/Ubuntu/Devuan</li>
+<li><code>rpm</code> - Fedora/RHEL/RPM Fusion</li>
+<li><code>xbps</code> - Void Linux</li>
+<li><code>apk</code> - Alpine Linux</li>
+</ul>
+<p>A fresh configuration enables Arch (<code>core</code>, <code>extra</code>, <code>multilib</code>), CachyOS
+(<code>cachyos</code>), Fedora 43, RPM Fusion (<code>free</code>, <code>nonfree</code>) and the AUR and Gentoo
+source repositories. It never points at a private Citadel repository by
+default. The live and installed images ship the same repository set in
+<code>/etc/cit.conf</code> (and per-user <code>.cit.conf</code>).</p>
+<p>Source repositories are declared separately and are only used by <code>sinstall</code>:</p>
+<pre><code class="language-ini">[source/aur]
+type = aur
+url = https://aur.archlinux.org
+enabled = 1
+
+[source/gentoo]
+type = gentoo
+url = https://gitweb.gentoo.org/repo/gentoo.git
+# Optional: use an existing local Portage tree instead of network fetches.
+# path = /var/db/repos/gentoo
+enabled = 1
+</code></pre>
+<p><code>cit generate-conf</code> writes both sections. When several source repositories can
+provide a name, <code>--repo NAME</code> selects one; otherwise the configured order is
+used (a <code>category/package</code> atom tries Gentoo first).</p>
+<h2 id="package-hooks">Package hooks<a class="heading-anchor" href="#package-hooks" aria-label="Permalink">#</a></h2>
+<p>Every package format ships its own lifecycle scripts, and CIT runs them all.
+Six phases are supported:</p>
+<p>| Phase         | When it runs                                   |
+|---------------|------------------------------------------------|
+| pre-install   | before a package's files are unpacked          |
+| post-install  | after a package is fully installed             |
+| pre-upgrade   | before an installed version is replaced        |
+| post-upgrade  | after the replacement is complete              |
+| pre-remove    | before a package's files are deleted           |
+| post-remove   | after the package directory is gone            |</p>
+<p>Hooks are read from the format's native metadata:</p>
+<p>| Format        | Hook source                                                        |
+|---------------|--------------------------------------------------------------------|
+| <code>.citpkg</code>     | <code>hooks/&lt;phase&gt;.sh</code> inside the archive                              |
+| Arch          | <code>.INSTALL</code> (<code>pre_install</code>, <code>post_install</code>, <code>pre_upgrade</code>, …) and declarative <code>usr/share/libalpm/hooks/*.hook</code> |
+| Debian        | <code>preinst</code>, <code>postinst</code>, <code>prerm</code>, <code>postrm</code>, plus <code>config</code> (debconf)  |
+| Alpine        | <code>.pre-install</code>, <code>.post-install</code>, <code>.pre-deinstall</code>, <code>.post-deinstall</code>, <code>.trigger</code> |
+| Void / XBPS   | <code>INSTALL</code> / <code>REMOVE</code> (called with <code>pre</code> / <code>post</code>)                  |
+| RPM           | <code>%pre</code>, <code>%post</code>, <code>%preun</code>, <code>%postun</code> scriptlets                    |</p>
+<p>RPM scriptlets that use an embedded interpreter (such as <code>%pre -p &lt;lua&gt;</code>)
+cannot be executed without linking that interpreter and are skipped with a
+warning. Alpine <code>.trigger</code> scripts are commands that must act on a live root
+and run normally on the host.</p>
+<p>Current Arch packages mostly use declarative libalpm hooks instead of
+<code>.INSTALL</code>. CIT parses <code>usr/share/libalpm/hooks/*.hook</code>, matches their
+<code>Package</code>/<code>Path</code> triggers against the transaction, and runs actions whose
+<code>When</code> is <code>PostTransaction</code>. Hooks contributed by packages already on the host are
+included, so installing <code>ca-certificates-mozilla</code> also evaluates the
+certificate hook that belongs to <code>ca-certificates-utils</code>. Actions run against
+the live host through the compatibility shims. Pre-transaction and removal
+hooks are not evaluated yet.</p>
+<p>Hook output is streamed to the terminal, so you always see what a package is
+doing:</p>
+<pre><code>:: Running post-install hooks for firefox (1)...
+   ┌─ post-install · arch .INSTALL
+   │ updating desktop database...
+   └─ ok
+</code></pre>
+<p>A failing <code>pre-*</code> hook aborts the transaction. A failing <code>post-*</code> hook is
+reported and journalled, but does not throw away an otherwise good install -
+the same contract pacman and dpkg use.</p>
+<p>Hooks receive a stable environment:</p>
+<ul>
+<li><code>CIT_PKG_NAME</code>, <code>CIT_PKG_VERSION</code>, <code>CIT_PKG_REPO</code> (and legacy <code>CIT_PKG_TIER</code>)</li>
+<li><code>CIT_INSTALL_DIR</code>, <code>CIT_ROOT</code>, <code>CIT_USER</code>, <code>CIT_HOOK_PHASE</code></li>
+<li><code>CIT_OLD_VERSION</code> during upgrades</li>
+<li><code>PKGNAME</code>, <code>VERSION</code>, <code>UPDATE</code> (XBPS-compatible aliases)</li>
+</ul>
+<p>Hooks are saved to <code>/citadel/alt/&lt;pkg&gt;/hooks.toml</code> at install time, so remove
+and upgrade can run them later even after the original archive is gone.
+Legacy user-scoped entries used <code>~/.local/share/cit/alt/&lt;pkg&gt;/</code> and remain
+removable.</p>
+<h2 id="built-in-package-manager-compatibility">Built-in package-manager compatibility<a class="heading-anchor" href="#built-in-package-manager-compatibility" aria-label="Permalink">#</a></h2>
+<p>Maintainer scripts are written for a system that has its package manager
+installed. CIT installs native packages on systems that have <strong>no</strong> <code>dpkg</code>,
+<code>pacman</code>, <code>apk</code>, <code>xbps</code> or <code>rpm</code> at all, so it brings its own compatibility
+layer instead of relying on the host.</p>
+<p>For the duration of one hook, CIT creates a private directory with small POSIX
+<code>sh</code> shims and puts it first in <code>PATH</code>. A shim re-enters the running <code>cit</code>
+binary through the hidden <code>cit __compat &lt;tool&gt;</code> entry point, and the shims are
+deleted as soon as the hook exits. Nothing is installed into <code>/usr/bin</code>, and the
+host package manager is never called.</p>
+<pre><code>hook process
+  PATH=/citadel/cache/compat/run-…/bin:/package/usr/bin:…
+  dpkg -s foo
+    └─ exec cit __compat dpkg -s foo
+         └─ answers from the CIT registry
+</code></pre>
+<p>Emulated Debian tools:</p>
+<ul>
+<li><code>dpkg</code> (<code>--compare-versions</code>, <code>-s</code>, <code>-L</code>, <code>-S</code>, <code>-l</code>, <code>--print-architecture</code>,
+selections, and the option flags scripts pass around)</li>
+<li><code>dpkg-query</code> (including <code>-f</code> / <code>--showformat</code> with <code>${…}</code> fields and globs)</li>
+<li><code>dpkg-divert</code>, <code>dpkg-statoverride</code>, <code>dpkg-trigger</code>,
+<code>dpkg-maintscript-helper</code></li>
+<li><code>update-alternatives</code> (install/remove/set/auto/display/query, slaves, and
+scoped symlink creation)</li>
+<li><code>debconf</code> with a real <code>/usr/share/debconf/confmodule</code> replacement, template
+<code>Default</code>/<code>Choices</code> parsing and persisted answers</li>
+<li><code>ucf</code>, <code>ucfq</code>, <code>ucfr</code></li>
+</ul>
+<p>Generic helpers:</p>
+<ul>
+<li><code>systemctl</code>, <code>service</code>, <code>invoke-rc.d</code>, <code>update-rc.d</code>,
+<code>deb-systemd-helper</code>, <code>deb-systemd-invoke</code>, <code>start-stop-daemon</code></li>
+<li><code>ldconfig</code>, <code>update-ca-certificates</code>, <code>update-desktop-database</code>,
+<code>update-mime-database</code>, <code>gtk-update-icon-cache</code>, <code>glib-compile-schemas</code>,
+<code>fc-cache</code>, <code>mandb</code>, <code>install-info</code>, <code>depmod</code>, <code>update-initramfs</code>,
+<code>update-grub</code>, <code>mkinitcpio</code>, <code>systemd-sysusers</code>, <code>systemd-tmpfiles</code>,
+<code>sysctl</code>, <code>pam-auth-update</code>, <code>restorecon</code>, <code>ischroot</code></li>
+<li><code>useradd</code>/<code>usermod</code>/<code>userdel</code>, <code>groupadd</code>/<code>groupmod</code>/<code>groupdel</code>, <code>getent</code>,
+<code>perl</code></li>
+<li>Arch: <code>pacman</code> (<code>-Q</code>, <code>-Qq</code>, <code>-Qi</code>, <code>-Ql</code>, <code>-Qo</code>, <code>-Qe</code>, <code>-Qd</code>, <code>-Qt</code>,
+<code>-Qm</code>, <code>-Qn</code>, <code>-Qs</code>, <code>-T</code> and combined flags such as <code>-Qdtq</code>),
+<code>vercmp</code> (full libalpm ordering), <code>pacman-key</code> (maintenance operations such
+as <code>--populate</code> succeed without gpg) and <code>pacman-conf</code> (<code>RootDir</code>, <code>DBPath</code>,
+<code>CacheDir</code>, <code>HookDir</code>, <code>GPGDir</code>, <code>LogFile</code>, <code>Architecture</code>, <code>--repo-list</code>)</li>
+<li>read-only queries for <code>apk</code>, <code>xbps-query</code>, <code>rpm</code> and <code>dnf</code>/<code>yum</code>/<code>zypper</code>:
+<ul>
+<li><code>apk</code> (<code>info</code>, <code>list</code>, <code>search</code>, <code>version -t</code>, <code>who-owns</code>, <code>provides</code>,
+<code>policy</code>; global options such as <code>--root</code>/<code>--repository</code> are parsed and
+applet flags such as <code>info -e</code>/<code>-R</code>/<code>-L</code> are preserved; <code>apk add</code>/<code>del</code>
+are refused instead of touching the host)</li>
+<li><code>xbps-query</code> (<code>-s</code>, <code>-S</code>, <code>-x</code>, <code>-X</code>, <code>-o</code>, <code>-p</code>, <code>-m</code>, <code>-H</code>, <code>-l</code>, <code>-f</code>),
+<code>xbps-uhelper</code> (<code>getpkgversion</code>, <code>getpkgrevision</code>, <code>pkgmatch</code>, <code>cmpver</code>),
+<code>xbps-pkgdb</code>, <code>xbps-reconfigure</code>, <code>xbps-alternatives</code></li>
+<li><code>rpm</code> combined query flags, <code>-qi</code>, <code>-ql</code>, <code>-qf</code>, <code>-qc</code>, <code>-qd</code>, <code>-qR</code>,
+<code>--whatprovides</code>, <code>--whatrequires</code>, <code>--scripts</code>, <code>-qp</code>, <code>--qf</code>,
+<code>--querytags</code>, <code>--eval</code>; <code>dnf</code>/<code>yum</code>/<code>zypper</code> answer version/help and
+refuse transactions</li>
+<li><code>pacman-key</code>, <code>pacman-conf</code>, <code>vercmp</code></li>
+</ul>
+</li>
+</ul>
+<p>Installed packages remember their dependency list even when the format does
+not keep metadata in the tree (RPM, APK, XBPS), so <code>apk info -R</code>, <code>rpm -qR</code>
+and the other query shims keep working after the archive is gone.</p>
+<p>Repository URLs and package filenames follow the host architecture: Debian
+(<code>amd64</code>/<code>arm64</code>/…), Arch (<code>x86_64</code>/<code>aarch64</code>/…), RPM, XBPS and APK each get
+their own spelling, so the same binary works on non-x86_64 systems.</p>
+<p>The <code>pacman</code> shim answers from the CIT registry and also reads the host's
+<code>/var/lib/pacman/local</code> database when one exists. That means an Arch maintainer
+script can query both host packages and packages CIT merged into the host.
+Hooks that name a
+package-manager binary by path (<code>/usr/bin/pacman</code>, <code>usr/bin/pacman-key</code>,
+<code>vercmp</code>, …) are rewritten to the bare command, so the shim always wins over a
+copy unpacked inside the package.</p>
+<h3 id="maintainer-scripts-on-the-live-host">Maintainer scripts on the live host<a class="heading-anchor" href="#maintainer-scripts-on-the-live-host" aria-label="Permalink">#</a></h3>
+<p>Maintainer scripts run against the live root (<code>/</code>), just as they would under
+dpkg or pacman. CIT does not rewrite absolute paths and leaves <code>DPKG_ROOT</code>
+unset. Compatibility state (alternatives, diversions, statoverrides, debconf
+answers, ucf state, trigger log) is kept under <code>/citadel/registry/compat/</code>.</p>
+<p>Debian packages that use debconf also ship a <code>config</code> script. CIT runs it
+noninteractively before <code>postinst</code>, so templates have defaults and <code>postinst</code>
+does not have to guess.</p>
+<p>Limitations, all deliberate:</p>
+<ul>
+<li>the host's <code>/var/lib/dpkg/status</code> and <code>/var/lib/pacman/local</code> are read when
+present so scripts can see host packages, but CIT never writes to the host
+package database;</li>
+<li>RPM scriptlets that use an embedded interpreter (<code>%pre -p &lt;lua&gt;</code>) are skipped
+with a warning;</li>
+<li>scripts that parse tool output beyond the emulated fields may still need
+adjustment — the shims answer the common query shapes rather than every
+dpkg/pacman option.</li>
+</ul>
+<h2 id="download-verification">Download verification<a class="heading-anchor" href="#download-verification" aria-label="Permalink">#</a></h2>
+<p>When a repository index publishes a checksum (Arch <code>%SHA256SUM%</code>, Debian
+<code>SHA256:</code>, RPM <code>&lt;checksum&gt;</code>), downloads are verified before anything is
+unpacked. A mismatch deletes the file and aborts the install. Every installed
+file is also hashed into the registry.</p>
+<h2 id="safety">Safety<a class="heading-anchor" href="#safety" aria-label="Permalink">#</a></h2>
+<ul>
+<li>Packages are unpacked into a staging directory first and only merged into
+the host when extraction succeeds, so an interrupted install is never
+mistaken for a successful one.</li>
+<li>Upgrades back up the old files and roll back if the new merge fails.</li>
+<li>Overwritten host files are backed up and restored when the package is
+removed.</li>
+<li>Removed packages are tombstoned in the registry, so <code>list</code>, <code>doctor</code> and
+<code>autoremove</code> stop seeing them.</li>
+<li><code>cit fix</code> cleans staging directories, stale hook scripts and partial
+downloads, and repairs a legacy global <code>LD_LIBRARY_PATH</code> in
+<code>~/.citadel_env.sh</code>.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="heading-anchor" href="#troubleshooting" aria-label="Permalink">#</a></h2>
+<ul>
+<li><code>cit doctor --show</code> prints a detailed integrity report: registry state,
+missing files, launcher targets and orphaned packages.</li>
+<li><code>cit fix</code> cleans interrupted staging directories, stale hook scripts and
+partial downloads.</li>
+<li><code>cit registry-rebuild</code> rescans installed host entries and legacy trees and
+removes stale package and file records.</li>
+<li><code>cit clean --all</code> clears downloaded packages, repository indexes and cached
+source builds.</li>
+<li>A failed source build can be inspected with <code>--keep-build</code>; the build tree is
+left under <code>/tmp/cit-build/</code> (or the directory given to <code>--build-dir</code>).</li>
+<li>Installed files live at their normal system paths; <code>cit list</code> and
+<code>cit doctor --show</code> show what CIT owns and whether any recorded file is
+missing.</li>
+</ul>
+<h2 id="directory-structure">Directory structure<a class="heading-anchor" href="#directory-structure" aria-label="Permalink">#</a></h2>
+<p>CIT keeps only metadata under <code>/citadel</code>; package files live on the host:</p>
+<pre><code class="language-text">/citadel/
+├── registry/           packages.db, files.db, journal.jsonl, essential.toml
+├── registry/compat/    alternatives, diversions, debconf, ucf state
+├── cache/              downloaded packages, repository indexes, staging
+├── alt/&lt;pkg&gt;/          hooks and dependency metadata for host installs
+└── backups/alt/&lt;pkg&gt;/  backups of overwritten host files
+</code></pre>
+<p>Repository packages are installed at their normal system paths (<code>/usr/bin</code>,
+<code>/usr/lib</code>, <code>/etc</code>, …). Legacy <code>/citadel/tN</code> trees from older releases are
+still detected by <code>list</code>, <code>remove</code>, <code>doctor</code> and <code>registry-rebuild</code> so they can
+be cleaned up, but new installs never create them.</p>
+<p>have fun using it, bye</p>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

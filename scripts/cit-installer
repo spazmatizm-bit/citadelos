@@ -1,0 +1,674 @@
+#!/bin/bash
+# CitadelOS interactive shell installer.
+#
+# Walks through every choice with numbered menus, then drives the two
+# low-level stages:
+#   cit-bootstrap  partition/format/mount, resolve and extract packages
+#   cit-chroot     configure identity/users/initramfs/bootloader/services
+set -u
+
+DRY_RUN=0
+TARGET="/mnt"
+ENCRYPT_PASSPHRASE=""
+DUALBOOT=0
+ESP_PARTITION=""
+ROOT_PARTITION=""
+ROOT_SIZE=""
+
+usage() {
+    cat <<'EOF'
+Usage: cit-installer [OPTIONS]
+
+Interactive CitadelOS installer. With no options it presents every choice as
+a numbered menu: target disk, install mode (erase disk or dual-boot), firmware,
+storage options, profile, identity and boot settings. It then runs
+cit-bootstrap followed by cit-chroot.
+
+Options (optional presets for dry runs or automation):
+  --dry-run              Print the commands without changing the system
+  --target PATH          Mount point used during installation (default: /mnt)
+  --dualboot             Preselect dual-boot mode; existing partitions are
+                         preserved and new partitions are placed in free space
+  --esp PARTITION        Existing ESP to reuse in dual-boot mode
+                         (default: auto-detect)
+  --root-partition PART  Existing partition to format as the dual-boot root
+                         instead of allocating one in free space
+  --root-size MIB        Size of the new dual-boot root partition in MiB
+                         (default: all remaining unallocated space)
+  -h, --help             Show this help
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=1
+            ;;
+        --target)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --target requires a path" >&2
+                exit 2
+            fi
+            TARGET="$1"
+            ;;
+        --target=*)
+            TARGET="${1#--target=}"
+            ;;
+        --dualboot)
+            DUALBOOT=1
+            ;;
+        --esp)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --esp requires a partition" >&2
+                exit 2
+            fi
+            ESP_PARTITION="$1"
+            ;;
+        --esp=*)
+            ESP_PARTITION="${1#--esp=}"
+            ;;
+        --root-partition)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --root-partition requires a partition" >&2
+                exit 2
+            fi
+            ROOT_PARTITION="$1"
+            ;;
+        --root-partition=*)
+            ROOT_PARTITION="${1#--root-partition=}"
+            ;;
+        --root-size)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "error: --root-size requires a size in MiB" >&2
+                exit 2
+            fi
+            ROOT_SIZE="$1"
+            ;;
+        --root-size=*)
+            ROOT_SIZE="${1#--root-size=}"
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "error: unknown option '$1'" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+case "$TARGET" in
+    /*) ;;
+    *)
+        echo "error: --target must be an absolute path" >&2
+        exit 2
+        ;;
+esac
+
+if [ "$DUALBOOT" -eq 0 ] && { [ -n "$ESP_PARTITION" ] || [ -n "$ROOT_PARTITION" ] || [ -n "$ROOT_SIZE" ]; }; then
+    echo "error: --esp, --root-partition and --root-size require --dualboot" >&2
+    exit 2
+fi
+for partition in "$ESP_PARTITION" "$ROOT_PARTITION"; do
+    case "$partition" in
+        ""|/*) ;;
+        *)
+            echo "error: partition paths must be absolute (got '$partition')" >&2
+            exit 2
+            ;;
+    esac
+done
+if [ -n "$ROOT_SIZE" ] && { ! [[ "$ROOT_SIZE" =~ ^[0-9]+$ ]] || [ "$ROOT_SIZE" -lt 8192 ]; }; then
+    echo "error: --root-size must be a whole number of MiB, at least 8192" >&2
+    exit 2
+fi
+
+if [ "$DRY_RUN" -eq 0 ] && [ "$(id -u)" -ne 0 ]; then
+    echo "error: cit-installer must run as root; try: sudo cit-installer" >&2
+    exit 1
+fi
+
+for tool in cit-bootstrap cit-chroot; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "error: $tool was not found in PATH" >&2
+        exit 1
+    fi
+done
+
+# Present a numbered menu and set CHOICE to the selected value. Returns 1 on
+# EOF so callers can cancel, while prompts go to stderr.
+choose() {
+    local title="$1" default_index="$2"
+    shift 2
+    local -a values=() labels=()
+    local item value label i answer count
+    CHOICE=""
+    for item in "$@"; do
+        if [[ "$item" == *"|"* ]]; then
+            value="${item%%|*}"
+            label="${item#*|}"
+        else
+            value="$item"
+            label="$item"
+        fi
+        values+=("$value")
+        labels+=("$label")
+    done
+    count="${#values[@]}"
+    if ! [[ "$default_index" =~ ^[0-9]+$ ]] || [ "$default_index" -lt 1 ] || [ "$default_index" -gt "$count" ]; then
+        default_index=1
+    fi
+    while :; do
+        printf '\n%s\n' "$title" >&2
+        for ((i = 0; i < count; i++)); do
+            if [ "$((i + 1))" -eq "$default_index" ]; then
+                printf '  %d) %s  [default]\n' "$((i + 1))" "${labels[$i]}" >&2
+            else
+                printf '  %d) %s\n' "$((i + 1))" "${labels[$i]}" >&2
+            fi
+        done
+        printf 'Select 1-%d [%d]: ' "$count" "$default_index" >&2
+        if ! IFS= read -r answer; then
+            echo >&2
+            return 1
+        fi
+        answer="${answer:-$default_index}"
+        if [[ "$answer" =~ ^[0-9]+$ ]] && [ "$answer" -ge 1 ] && [ "$answer" -le "$count" ]; then
+            CHOICE="${values[$((answer - 1))]}"
+            return 0
+        fi
+        printf 'Enter a number from 1 to %d.\n' "$count" >&2
+    done
+}
+
+pick() {
+    local var="$1"
+    shift
+    if ! choose "$@"; then
+        echo "Installation cancelled." >&2
+        exit 1
+    fi
+    printf -v "$var" '%s' "$CHOICE"
+}
+
+choose_yn() {
+    local question="$1" default="${2:-n}" default_index=1
+    if [ "$default" = "y" ]; then
+        default_index=2
+    fi
+    if ! choose "$question" "$default_index" "n|No" "y|Yes"; then
+        echo "Installation cancelled." >&2
+        exit 1
+    fi
+    [ "$CHOICE" = "y" ]
+}
+
+ask_into() {
+    local var="$1" prompt="$2" default="${3-}" answer
+    if [ -n "$default" ]; then
+        printf '%s [%s]: ' "$prompt" "$default" >&2
+    else
+        printf '%s: ' "$prompt" >&2
+    fi
+    if ! IFS= read -r answer; then
+        echo >&2
+        echo "Installation cancelled." >&2
+        exit 1
+    fi
+    printf -v "$var" '%s' "${answer:-$default}"
+}
+
+ask_secret_into() {
+    local var="$1" prompt="$2" first second
+    while :; do
+        printf '%s: ' "$prompt" >&2
+        if ! IFS= read -rs first; then
+            echo >&2
+            echo "Installation cancelled." >&2
+            exit 1
+        fi
+        echo >&2
+        if [ -z "$first" ]; then
+            echo "Password cannot be empty." >&2
+            continue
+        fi
+        printf 'Confirm %s: ' "$prompt" >&2
+        if ! IFS= read -rs second; then
+            echo >&2
+            echo "Installation cancelled." >&2
+            exit 1
+        fi
+        echo >&2
+        if [ "$first" = "$second" ]; then
+            printf -v "$var" '%s' "$first"
+            return 0
+        fi
+        echo "Passwords do not match; try again." >&2
+    done
+}
+
+print_cmd_redacted() {
+    local previous="" argument
+    printf '  '
+    for argument in "$@"; do
+        if [ "$previous" = "--root-password" ] || [ "$previous" = "--user-password" ]; then
+            printf "'<redacted>' "
+        else
+            printf '%q ' "$argument"
+        fi
+        previous="$argument"
+    done
+    printf '\n'
+}
+
+echo "CitadelOS installer"
+echo "==================="
+echo
+
+# --------------------------------------------------------------- target disk
+mapfile -t DISKS < <(cit-bootstrap --list-disks 2>/dev/null | tail -n +2 | sed '/^[[:space:]]*$/d')
+if [ "${#DISKS[@]}" -eq 0 ]; then
+    echo "error: no installable disks were found (try: cit-bootstrap --list-disks)" >&2
+    exit 1
+fi
+
+DISK_ITEMS=()
+for disk_line in "${DISKS[@]}"; do
+    device="${disk_line%%[[:space:]]*}"
+    DISK_ITEMS+=("$device|$disk_line")
+done
+DISK_ITEMS+=("__manual__|Enter a device path manually")
+while :; do
+    pick DISK "Target disk" 1 "${DISK_ITEMS[@]}"
+    if [ "$DISK" = "__manual__" ]; then
+        ask_into DISK "Device path"
+    fi
+    if [ -n "$DISK" ] && [ -b "$DISK" ]; then
+        break
+    fi
+    echo "error: '$DISK' is not a block device" >&2
+done
+
+# ------------------------------------------------------------------ firmware
+if [ -d /sys/firmware/efi ]; then
+    DEFAULT_FIRMWARE_INDEX=1
+else
+    DEFAULT_FIRMWARE_INDEX=2
+fi
+pick FIRMWARE "Firmware" "$DEFAULT_FIRMWARE_INDEX" \
+    "uefi|UEFI" \
+    "bios|BIOS / legacy"
+
+# ------------------------------------------------------------- install mode
+if [ "$DUALBOOT" -eq 0 ]; then
+    pick INSTALL_MODE "Installation mode" 1 \
+        "erase|Erase the selected disk and install CitadelOS" \
+        "dualboot|Install alongside an existing OS (dual-boot)"
+    if [ "$INSTALL_MODE" = "dualboot" ]; then
+        DUALBOOT=1
+    fi
+fi
+
+# ------------------------------------------------------- dual-boot storage
+if [ "$DUALBOOT" -eq 1 ]; then
+    echo
+    echo "Dual-boot mode: existing partitions on $DISK are preserved."
+    if [ "$FIRMWARE" = "uefi" ]; then
+        if [ -z "$ESP_PARTITION" ]; then
+            pick ESP_CHOICE "Existing EFI System Partition (ESP)" 1 \
+                "auto|Auto-detect an existing ESP, or create one if none exists" \
+                "manual|Specify an existing ESP partition"
+            if [ "$ESP_CHOICE" = "manual" ]; then
+                while :; do
+                    ask_into ESP_PARTITION "ESP partition path"
+                    case "$ESP_PARTITION" in
+                        /*) break ;;
+                        *) echo "error: ESP partition must be an absolute path" >&2 ;;
+                    esac
+                done
+            fi
+        fi
+    elif [ -n "$ESP_PARTITION" ]; then
+        echo "Note: --esp is only used with UEFI firmware; ignoring $ESP_PARTITION."
+        ESP_PARTITION=""
+    fi
+
+    if [ -z "$ROOT_PARTITION" ] && [ -z "$ROOT_SIZE" ]; then
+        pick ROOT_CHOICE "CitadelOS root partition" 1 \
+            "new|Allocate a new partition from unallocated space" \
+            "reuse|Format an existing partition as CitadelOS root"
+        if [ "$ROOT_CHOICE" = "reuse" ]; then
+            while :; do
+                ask_into ROOT_PARTITION "Existing partition to reuse as root"
+                case "$ROOT_PARTITION" in
+                    /*) break ;;
+                    *) echo "error: root partition must be an absolute path" >&2 ;;
+                esac
+            done
+        fi
+    fi
+    if [ -z "$ROOT_PARTITION" ] && [ -z "$ROOT_SIZE" ]; then
+        pick ROOT_SIZE_CHOICE "New root partition size" 1 \
+            "all|Use all remaining unallocated space" \
+            "custom|Specify a size in MiB"
+        if [ "$ROOT_SIZE_CHOICE" = "custom" ]; then
+            while :; do
+                ask_into ROOT_SIZE "Root partition size in MiB"
+                if [[ "$ROOT_SIZE" =~ ^[0-9]+$ ]] && [ "$ROOT_SIZE" -ge 8192 ]; then
+                    break
+                fi
+                echo "error: root partition must be at least 8192 MiB" >&2
+            done
+        fi
+    fi
+    echo "The existing OS, its partitions and its EFI boot entries will be left in place."
+fi
+
+# --------------------------------------------------------- storage settings
+pick ROOT_FS "Root filesystem" 1 \
+    "ext4|ext4" \
+    "btrfs|btrfs" \
+    "xfs|xfs"
+
+BTRFS_SUBVOLUMES=0
+if [ "$ROOT_FS" = "btrfs" ]; then
+    if choose_yn "Create Btrfs subvolumes (@, @home, @log, @snapshots)?" n; then
+        BTRFS_SUBVOLUMES=1
+    fi
+fi
+
+ENCRYPT=0
+if [ "$DUALBOOT" -eq 1 ]; then
+    echo "Encryption: disabled in dual-boot mode (existing OS is unaffected)."
+elif choose_yn "Encrypt the root partition with LUKS2?" n; then
+    ENCRYPT=1
+    if [ "$DRY_RUN" -eq 0 ]; then
+        ask_secret_into ENCRYPT_PASSPHRASE "LUKS passphrase"
+    fi
+fi
+
+LVM=0
+if [ "$DUALBOOT" -eq 1 ]; then
+    echo "LVM: disabled in dual-boot mode."
+elif choose_yn "Use LVM for the root filesystem?" n; then
+    LVM=1
+fi
+
+pick SWAP_KIND "Swap" 1 \
+    "none|None" \
+    "file|Swap file" \
+    "partition|Swap partition" \
+    "zram|zram (compressed RAM)"
+SWAP_ARG=""
+if [ "$SWAP_KIND" != "none" ]; then
+    DEFAULT_SWAP_SIZE=4096
+    if [ "$SWAP_KIND" = "zram" ]; then
+        DEFAULT_SWAP_SIZE=2048
+    fi
+    while :; do
+        ask_into SWAP_SIZE "Swap size in MiB" "$DEFAULT_SWAP_SIZE"
+        if [[ "$SWAP_SIZE" =~ ^[0-9]+$ ]] && [ "$SWAP_SIZE" -gt 0 ]; then
+            break
+        fi
+        echo "Enter a positive whole number." >&2
+    done
+    SWAP_ARG="${SWAP_KIND}:${SWAP_SIZE}"
+fi
+
+# -------------------------------------------------------- profile & packages
+pick PROFILE "Installation profile" 1 \
+    "minimal|Minimal - base system, networking, no desktop" \
+    "desktop|Desktop - KDE Plasma, Firefox, audio, fonts, tools" \
+    "custom|Custom - choose packages below"
+
+CUSTOM_PACKAGES=()
+if [ "$PROFILE" = "custom" ]; then
+    while :; do
+        printf 'Packages to install (space-separated): ' >&2
+        if ! IFS= read -r package_line; then
+            echo >&2
+            echo "Installation cancelled." >&2
+            exit 1
+        fi
+        read -ra CUSTOM_PACKAGES <<< "$package_line"
+        if [ "${#CUSTOM_PACKAGES[@]}" -gt 0 ]; then
+            break
+        fi
+        echo "Enter at least one package name." >&2
+    done
+fi
+
+# --------------------------------------------------------------- boot options
+if [ "$DUALBOOT" -eq 1 ]; then
+    BOOTLOADER="grub"
+    echo "Bootloader: grub (required for dual-boot installs)"
+else
+    while :; do
+        pick BOOTLOADER "Boot loader" 1 \
+            "grub|GRUB" \
+            "systemd-boot|systemd-boot" \
+            "refind|rEFInd"
+        if [ "$FIRMWARE" = "bios" ] && [ "$BOOTLOADER" != "grub" ]; then
+            echo "BIOS firmware requires GRUB; choose again." >&2
+            continue
+        fi
+        break
+    done
+fi
+
+SECURE_BOOT=0
+if [ "$FIRMWARE" = "uefi" ] && [ "$DUALBOOT" -eq 0 ]; then
+    if choose_yn "Enroll Secure Boot keys with sbctl?" n; then
+        SECURE_BOOT=1
+    fi
+elif [ "$FIRMWARE" = "uefi" ]; then
+    echo "Secure Boot enrollment: skipped in dual-boot mode (existing keys are preserved)."
+fi
+
+# ------------------------------------------------------------------ identity
+while :; do
+    ask_into HOSTNAME "Hostname" "citadel"
+    if [[ "$HOSTNAME" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]]; then
+        break
+    fi
+    echo "Use letters, digits, '-' and '.', and do not start or end with '-'." >&2
+done
+
+while :; do
+    ask_into USERNAME "Username" "citadel"
+    if [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
+        break
+    fi
+    echo "Use lowercase letters, digits, '_' or '-', starting with a letter or '_'." >&2
+done
+
+ROOT_PASSWORD=""
+USER_PASSWORD=""
+if [ "$DRY_RUN" -eq 0 ]; then
+    ask_secret_into ROOT_PASSWORD "Root password"
+    ask_secret_into USER_PASSWORD "User password"
+fi
+
+while :; do
+    ask_into TIMEZONE "Timezone" "UTC"
+    if [ -z "$TIMEZONE" ]; then
+        echo "Timezone cannot be empty." >&2
+        continue
+    fi
+    if [ -d /usr/share/zoneinfo ] && [ ! -e "/usr/share/zoneinfo/$TIMEZONE" ]; then
+        echo "Unknown timezone '$TIMEZONE'." >&2
+        continue
+    fi
+    break
+done
+
+while :; do
+    ask_into LOCALE "Locale" "en_US.UTF-8"
+    if [ -n "$LOCALE" ]; then
+        break
+    fi
+    echo "Locale cannot be empty." >&2
+done
+
+while :; do
+    ask_into KEYMAP "Keymap" "us"
+    if [ -n "$KEYMAP" ]; then
+        break
+    fi
+    echo "Keymap cannot be empty." >&2
+done
+
+# ------------------------------------------------------------- build commands
+BOOTSTRAP_ARGS=(
+    --disk "$DISK"
+    --fs "$ROOT_FS"
+    --profile "$PROFILE"
+    --bootloader "$BOOTLOADER"
+    --target "$TARGET"
+    --hostname "$HOSTNAME"
+    --username "$USERNAME"
+    --timezone "$TIMEZONE"
+    --locale "$LOCALE"
+    --keymap "$KEYMAP"
+    --yes
+)
+if [ "$FIRMWARE" = "uefi" ]; then
+    BOOTSTRAP_ARGS+=(--uefi)
+else
+    BOOTSTRAP_ARGS+=(--bios)
+fi
+if [ "$BTRFS_SUBVOLUMES" -eq 1 ]; then
+    BOOTSTRAP_ARGS+=(--btrfs-subvolumes)
+fi
+if [ "$ENCRYPT" -eq 1 ]; then
+    BOOTSTRAP_ARGS+=(--encrypt)
+fi
+if [ "$LVM" -eq 1 ]; then
+    BOOTSTRAP_ARGS+=(--lvm)
+fi
+if [ -n "$SWAP_ARG" ]; then
+    BOOTSTRAP_ARGS+=(--swap "$SWAP_ARG")
+fi
+if [ "$SECURE_BOOT" -eq 1 ]; then
+    BOOTSTRAP_ARGS+=(--secure-boot)
+fi
+if [ "$DUALBOOT" -eq 1 ]; then
+    BOOTSTRAP_ARGS+=(--dualboot)
+    if [ -n "$ESP_PARTITION" ]; then
+        BOOTSTRAP_ARGS+=(--esp "$ESP_PARTITION")
+    fi
+    if [ -n "$ROOT_PARTITION" ]; then
+        BOOTSTRAP_ARGS+=(--root-partition "$ROOT_PARTITION")
+    fi
+    if [ -n "$ROOT_SIZE" ]; then
+        BOOTSTRAP_ARGS+=(--root-size "$ROOT_SIZE")
+    fi
+fi
+for package in "${CUSTOM_PACKAGES[@]}"; do
+    BOOTSTRAP_ARGS+=(--package "$package")
+done
+if [ "$DRY_RUN" -eq 0 ]; then
+    BOOTSTRAP_ARGS+=(--root-password "$ROOT_PASSWORD" --user-password "$USER_PASSWORD")
+else
+    BOOTSTRAP_ARGS+=(--root-password "********" --user-password "********")
+fi
+
+CHROOT_ARGS=(--target "$TARGET" --bootloader "$BOOTLOADER" --yes --unmount)
+if [ "$SECURE_BOOT" -eq 1 ]; then
+    CHROOT_ARGS+=(--secure-boot)
+fi
+
+# ------------------------------------------------------------------- review
+echo
+echo "Installation summary"
+echo "--------------------"
+printf '  Disk              %s (%s)\n' "$DISK" "${FIRMWARE^^}"
+printf '  Mode              %s\n' "$([ "$DUALBOOT" -eq 1 ] && echo "dual-boot (existing OS preserved)" || echo "full disk")"
+if [ "$DUALBOOT" -eq 1 ]; then
+    if [ "$FIRMWARE" = "uefi" ]; then
+        printf '  ESP               %s\n' "${ESP_PARTITION:-auto-detect existing / create new}"
+    fi
+    if [ -n "$ROOT_PARTITION" ]; then
+        printf '  Root partition    %s (existing, will be formatted)\n' "$ROOT_PARTITION"
+    elif [ -n "$ROOT_SIZE" ]; then
+        printf '  Root partition    new partition (%s MiB)\n' "$ROOT_SIZE"
+    else
+        printf '  Root partition    new partition (all free space)\n'
+    fi
+fi
+printf '  Mount point       %s\n' "$TARGET"
+printf '  Filesystem        %s%s\n' "$ROOT_FS" "$([ "$BTRFS_SUBVOLUMES" -eq 1 ] && echo " (subvolumes)")"
+printf '  Encryption        %s\n' "$([ "$ENCRYPT" -eq 1 ] && echo "LUKS2" || echo "none")"
+printf '  LVM               %s\n' "$([ "$LVM" -eq 1 ] && echo "yes" || echo "no")"
+printf '  Swap              %s\n' "${SWAP_ARG:-none}"
+printf '  Profile           %s\n' "$PROFILE"
+if [ "${#CUSTOM_PACKAGES[@]}" -gt 0 ]; then
+    printf '  Packages          %s\n' "${CUSTOM_PACKAGES[*]}"
+fi
+printf '  Bootloader        %s\n' "$BOOTLOADER"
+printf '  Secure Boot       %s\n' "$([ "$SECURE_BOOT" -eq 1 ] && echo "enroll keys" || echo "no")"
+printf '  Hostname          %s\n' "$HOSTNAME"
+printf '  User              %s\n' "$USERNAME"
+printf '  Root password     ********\n'
+printf '  User password     ********\n'
+printf '  Timezone          %s\n' "$TIMEZONE"
+printf '  Locale            %s\n' "$LOCALE"
+printf '  Keymap            %s\n' "$KEYMAP"
+echo
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    echo "Dry run; commands that would run:"
+    print_cmd_redacted cit-bootstrap "${BOOTSTRAP_ARGS[@]}"
+    print_cmd_redacted cit-chroot "${CHROOT_ARGS[@]}"
+    exit 0
+fi
+
+echo "Checking the storage layout (no changes yet)..."
+if ! cit-bootstrap "${BOOTSTRAP_ARGS[@]}" --print-plan >/dev/null; then
+    echo "error: the storage layout cannot be used; nothing was changed" >&2
+    exit 1
+fi
+
+if [ "$DUALBOOT" -eq 1 ]; then
+    CONFIRM_PROMPT="Install CitadelOS alongside the existing OS on $DISK?"
+else
+    CONFIRM_PROMPT="Erase $DISK and install CitadelOS?"
+fi
+if ! choose_yn "$CONFIRM_PROMPT" n; then
+    echo "Installation cancelled."
+    exit 1
+fi
+
+if [ "$ENCRYPT" -eq 1 ]; then
+    export CITSTRAP_LUKS_PASSPHRASE="$ENCRYPT_PASSPHRASE"
+fi
+
+echo
+echo "==> cit-bootstrap"
+print_cmd_redacted cit-bootstrap "${BOOTSTRAP_ARGS[@]}"
+if ! cit-bootstrap "${BOOTSTRAP_ARGS[@]}"; then
+    echo "error: cit-bootstrap failed" >&2
+    exit 1
+fi
+
+if [ "$ENCRYPT" -eq 1 ]; then
+    unset CITSTRAP_LUKS_PASSPHRASE
+fi
+
+echo
+echo "==> cit-chroot"
+print_cmd_redacted cit-chroot "${CHROOT_ARGS[@]}"
+if ! cit-chroot "${CHROOT_ARGS[@]}"; then
+    echo "error: cit-chroot failed" >&2
+    exit 1
+fi
+
+echo
+echo "CitadelOS installation finished. Remove the live medium and reboot."

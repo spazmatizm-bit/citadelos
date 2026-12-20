@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CitadelOS — A modern Linux distribution</title>
+  <meta name="description" content="CitadelOS is a modern, general-purpose Linux distribution built on Arch Linux with systemd and CachyOS packages, powered by CIT, with a clear numbered installer and a live ISO that boots almost anywhere.">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="CitadelOS home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#top">Home</a>
+        <a href="#news">News</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="#docs">Documentation</a>
+        <a href="#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <img class="hero-logo" src="assets/logo.png" alt="CitadelOS logo" width="128" height="128">
+        <p class="eyebrow">v0.1 · Live ISO available</p>
+        <h1>CitadelOS</h1>
+        <p class="hero-tagline">A modern, general-purpose Linux distribution.</p>
+        <p class="hero-copy">
+          Built on Arch Linux with systemd and CachyOS packages, powered by the CIT
+          universal package manager, and designed to install cleanly — on a blank
+          disk or right alongside the OS you already use.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#downloads">Downloads</a>
+          <a class="button button-ghost" href="#packages">Packages</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro section-tight">
+      <div class="container intro-grid">
+        <div>
+          <p class="section-kicker">What is CitadelOS?</p>
+          <h2>A clear, capable system that stays out of your way.</h2>
+        </div>
+        <div class="intro-copy">
+          <p>
+            CitadelOS is a general-purpose Linux-based operating system for people who want
+            a simple, transparent desktop or server foundation without giving up control.
+            It pairs a focused live image with a package manager that reaches across the
+            Linux ecosystem instead of locking you into one repository format.
+          </p>
+          <p>
+            From the first boot to daily updates, everything is designed to be easy to
+            inspect: numbered installer prompts, printable install plans, plain
+            configuration files, and tools that tell you exactly what they are doing.
+            <a href="#docs">Read the documentation</a> for the full picture.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" aria-label="CitadelOS highlights">
+      <div class="container">
+        <div class="feature-grid">
+          <article class="feature-card feature-orange">
+            <div class="feature-top">
+              <span class="feature-number" aria-hidden="true">01</span>
+              <h2>Universal packages.</h2>
+              <p>
+                CIT installs from Arch, Debian, RPM, XBPS and APK repositories, runs native
+                package hooks, and builds from source — all from one command.
+              </p>
+            </div>
+            <a class="feature-link" href="#packages">Explore packages <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="feature-card feature-teal">
+            <div class="feature-top">
+              <span class="feature-number" aria-hidden="true">02</span>
+              <h2>Solid under the hood.</h2>
+              <p>
+                Arch Linux, systemd and the CachyOS kernel provide a modern, reliable
+                base. The live image and installed system share the same focused setup.
+              </p>
+            </div>
+            <a class="feature-link" href="#news">See what’s new <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="feature-card feature-violet">
+            <div class="feature-top">
+              <span class="feature-number" aria-hidden="true">03</span>
+              <h2>Install with confidence.</h2>
+              <p>
+                The numbered cit-installer wizard checks the storage plan before touching
+                a disk. Choose a clean install or dual-boot beside an existing OS.
+              </p>
+            </div>
+            <a class="feature-link" href="#docs">Installer manual <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="feature-card feature-rose">
+            <div class="feature-top">
+              <span class="feature-number" aria-hidden="true">04</span>
+              <h2>Live and responsive.</h2>
+              <p>
+                Boot the SquashFS live environment from a CD, USB, or Ventoy in UEFI or
+                BIOS mode. Try the system first, then install with the same tools.
+              </p>
+            </div>
+            <a class="feature-link" href="#downloads">Download the ISO <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="news">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">News &amp; status</p>
+          <h2>Fresh out of the build tree.</h2>
+          <p class="section-lede">
+            A snapshot of what is working in the current release.
+          </p>
+        </div>
+
+        <div class="news-grid">
+          <article class="news-card">
+            <p class="badge">Release</p>
+            <h3>CitadelOS 0.1</h3>
+            <p>
+              The first public release ships an Arch Linux + systemd base with CachyOS
+              packages and the <code>linux-cachyos</code> kernel, a SquashFS live root,
+              fastfetch with a live CIT package count, a numbered installer and
+              <code>setup-desktop</code> for adding a desktop to an installed system.
+            </p>
+            <p class="meta">ISO · x86_64 · 963.8 MiB</p>
+          </article>
+
+          <article class="news-card">
+            <p class="badge">Installer</p>
+            <h3>Numbered wizard, no flags needed</h3>
+            <p>
+              cit-installer now walks through every choice with numbered menus: target
+              disk, firmware, erase or dual-boot, filesystems, profiles, users and boot
+              settings. Existing flags remain available for automation.
+            </p>
+            <p class="meta">cit-installer · cit-bootstrap · cit-chroot</p>
+          </article>
+
+          <article class="news-card">
+            <p class="badge">Desktop</p>
+            <h3>setup-desktop for installed systems</h3>
+            <p>
+              Add LXQt, XFCE4 or Openbox to an existing CitadelOS system with one
+              numbered menu. <code>setup-desktop</code> installs the set with
+              <code>cit install</code> and enables SDDM or LightDM as a
+              systemd service.
+            </p>
+            <p class="meta">setup-desktop(1) · cit · systemd</p>
+          </article>
+
+          <article class="news-card">
+            <p class="badge">Packages</p>
+            <h3>CIT 0.2.0</h3>
+            <p>
+              One package manager for host-merged installs, per-file ownership tracking,
+              source builds and native package-manager compatibility. Packages land at
+              their normal system paths while <code>/citadel</code> keeps metadata and backups.
+            </p>
+            <p class="meta">Rust · CIT 0.2.0</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="downloads">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Downloads</p>
+          <h2>Try the live image.</h2>
+          <p class="section-lede">
+            Boot it from a CD, USB drive, or Ventoy setup. The same medium can install
+            CitadelOS to disk or preserve an existing operating system in dual-boot mode.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card download-card-main">
+            <div class="download-head">
+              <div>
+                <p class="badge">Current release</p>
+                <h3>CitadelOS v0.1</h3>
+              </div>
+              <span class="arch-tag">x86_64</span>
+            </div>
+
+            <dl class="download-specs">
+              <div>
+                <dt>Format</dt>
+                <dd>Hybrid ISO / SquashFS live root</dd>
+              </div>
+              <div>
+                <dt>Init</dt>
+                <dd>systemd</dd>
+              </div>
+              <div>
+                <dt>Kernel</dt>
+                <dd>Linux 7.3.9-1-cachyos (<code>linux-cachyos</code>)</dd>
+              </div>
+              <div>
+                <dt>Size</dt>
+                <dd>963.8 MiB</dd>
+              </div>
+            </dl>
+
+            <div class="download-actions">
+              <a class="button button-primary" href="../out/CitadelOS-0.1-x86_64.iso" download>
+                Download ISO
+              </a>
+              <a class="button button-outline" href="https://github.com/spazmatizm-bit/CitadelOS/releases" rel="noreferrer">
+                GitHub releases
+              </a>
+            </div>
+            <p class="download-note">
+              Live tty1 autologins as <code>citadel</code>; the serial console prompts
+              for login (<code>root</code> or <code>citadel</code>, password
+              <code>0000</code>). Boots from direct CD-ROM, UEFI, BIOS, and Ventoy
+              normal or GRUB2 modes.
+            </p>
+          </article>
+
+          <aside class="verify-card" aria-label="Verify download">
+            <p class="badge">Verification</p>
+            <h3>SHA-256 checksum</h3>
+            <p>Compare the checksum after downloading before writing the image:</p>
+            <div class="checksum-box">
+              <code id="sha256-value">1dd15749e8d8edc390c2a9da1a76ee09c66a3486d2fa7161a3b48ae7da37f4e7</code>
+              <button class="copy-button" type="button" data-copy-target="sha256-value">Copy</button>
+            </div>
+            <pre class="code-block"><code>sha256sum CitadelOS-0.1-x86_64.iso</code></pre>
+            <p class="small">
+              Build output lives at <code>out/CitadelOS-0.1-x86_64.iso</code> in the
+              project tree.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="packages">
+      <div class="container">
+        <div class="split">
+          <div class="split-copy">
+            <p class="section-kicker">Packages</p>
+            <h2>One package manager.<br>Every Linux format.</h2>
+            <p>
+              CIT merges packages into the live host filesystem, keeps ownership and
+              backups under <code>/citadel</code>, runs each format’s native lifecycle
+              hooks, and can build from source — without depending on the host’s package
+              manager.
+            </p>
+            <ul class="check-list">
+              <li>Install, remove, upgrade and search across all configured repositories</li>
+              <li>Per-file ownership registry with automatic backups and rollback</li>
+              <li>Overwritten host files are restored when a package is removed</li>
+              <li>Source builds for ebuilds, PKGBUILDs, AUR and plain source trees</li>
+            </ul>
+            <a class="feature-link" href="#docs">Read the CIT documentation <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="terminal-wrap">
+            <div class="terminal" aria-label="Example CIT commands">
+              <div class="terminal-bar" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <em>cit — shell</em>
+              </div>
+              <pre><code><span class="prompt">$</span> cit search firefox
+<span class="prompt">$</span> cit install firefox
+<span class="prompt">$</span> cit list
+<span class="prompt">$</span> cit update
+
+<span class="comment"># optional: enable source installs</span>
+<span class="prompt">$</span> cit -x sinstall firefox</code></pre>
+            </div>
+
+            <div class="repo-list" aria-label="Supported repository sources">
+              <span class="repo-pill">Arch core</span>
+              <span class="repo-pill">Arch extra</span>
+              <span class="repo-pill">Arch multilib</span>
+              <span class="repo-pill">CachyOS</span>
+              <span class="repo-pill">Fedora 43</span>
+              <span class="repo-pill">RPM Fusion free</span>
+              <span class="repo-pill">RPM Fusion nonfree</span>
+              <span class="repo-pill">AUR</span>
+              <span class="repo-pill">Gentoo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Documentation</p>
+          <h2>Everything in plain sight.</h2>
+          <p class="section-lede">
+            Manuals and project notes ship in the repository and on the installed system.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <a class="doc-card" href="handbook.html">
+            <span class="doc-icon" aria-hidden="true">§</span>
+            <h3>CitadelOS Handbook</h3>
+            <p>The complete guide: installation, configuration, CIT packages, system images and contributing.</p>
+            <span class="doc-link">Open handbook <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="readme.html">
+            <span class="doc-icon" aria-hidden="true">§</span>
+            <h3>Project README</h3>
+            <p>Command reference, configuration, package hooks, safety notes and troubleshooting.</p>
+            <span class="doc-link">Open README <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="cit-mk.html">
+            <span class="doc-icon" aria-hidden="true">§</span>
+            <h3>cit-mk Reference</h3>
+            <p>Repository maintenance, image specs, rootfs composition and live ISO builds.</p>
+            <span class="doc-link">Open reference <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="man/index.html">
+            <span class="doc-icon" aria-hidden="true">1</span>
+            <h3>Manual pages</h3>
+            <p>Rendered cit(1), cit-installer(1), setup-desktop(1), cit-bootstrap(1), cit-chroot(1) and cit-mk(1) references.</p>
+            <span class="doc-link">Browse manuals <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="man/cit.html">
+            <span class="doc-icon" aria-hidden="true">1</span>
+            <h3>cit(1)</h3>
+            <p>The universal package manager: search, host installs, source builds, compatibility and repair.</p>
+            <span class="doc-link">Open manual <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="man/setup-desktop.html">
+            <span class="doc-icon" aria-hidden="true">1</span>
+            <h3>setup-desktop(1)</h3>
+            <p>Add LXQt, XFCE4 or Openbox to an existing CitadelOS system and enable its display manager.</p>
+            <span class="doc-link">Open manual <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="man/cit-bootstrap.html">
+            <span class="doc-icon" aria-hidden="true">1</span>
+            <h3>cit-bootstrap(1)</h3>
+            <p>Storage, partitioning, download, extraction, fstab and install-state reference.</p>
+            <span class="doc-link">Open manual <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="doc-card" href="man/cit-mk.html">
+            <span class="doc-icon" aria-hidden="true">1</span>
+            <h3>cit-mk(1)</h3>
+            <p>Build images and live ISOs directly from image specs and native repository trees.</p>
+            <span class="doc-link">Open manual <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="community">
+      <div class="container">
+        <div class="community-card">
+          <div>
+            <p class="section-kicker">Community</p>
+            <h2>Built in the open.</h2>
+            <p>
+              CitadelOS is developed in public. Read the source, follow what is changing,
+              report problems, or send a contribution through GitHub.
+            </p>
+          </div>
+          <div class="community-links">
+            <a class="link-card" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+              <span class="link-card-title">CitadelOS</span>
+              <span class="link-card-sub">Source, issues &amp; releases</span>
+            </a>
+            <a class="link-card" href="https://github.com/spazmatizm-bit/cit" rel="noreferrer">
+              <span class="link-card-title">CIT</span>
+              <span class="link-card-sub">Universal package manager</span>
+            </a>
+            <a class="link-card" href="changelog.html">
+              <span class="link-card-title">Changelog</span>
+              <span class="link-card-sub">Every notable change</span>
+            </a>
+            <a class="link-card" href="https://github.com/spazmatizm-bit/cit/issues" rel="noreferrer">
+              <span class="link-card-title">Issue tracker</span>
+              <span class="link-card-sub">Bugs &amp; feature requests</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="development">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Development</p>
+          <h2>Build the next image.</h2>
+          <p class="section-lede">
+            CIT and cit-mk are Rust projects. The one canonical live ISO is described
+            by <code>cit-mk/examples/citadelos.toml</code> and assembled from public Arch
+            and CachyOS repositories; copy the spec to build custom images.
+          </p>
+        </div>
+
+        <div class="dev-grid">
+          <article class="dev-card">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3>Build the tools</h3>
+            <pre class="code-block"><code>cargo build --release
+cargo build --release \
+  --manifest-path cit-mk/Cargo.toml</code></pre>
+            <p>Requires Rust 1.82 or newer.</p>
+          </article>
+          <article class="dev-card">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3>Compose an image</h3>
+            <pre class="code-block"><code>cit-mk iso \
+  --spec cit-mk/examples/citadelos.toml \
+  -j 8 --force</code></pre>
+            <p>Image specs describe packages, services, branding and files.</p>
+          </article>
+          <article class="dev-card">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3>Test it live</h3>
+            <pre class="code-block"><code>cit-installer --dry-run
+sudo cit-installer</code></pre>
+            <p>Inspect the plan, try it in a VM, then write the image to removable media.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#downloads">Downloads</a>
+        <a href="#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="#docs">Documentation</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#top">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

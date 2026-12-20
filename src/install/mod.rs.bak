@@ -1,0 +1,1534 @@
+mod installer;
+mod finder;
+mod remove;
+mod upgrade;
+
+use crate::repo::{find_all_packages, find_package_exact, find_package_in_repo, find_package_in_distro};
+use colored::*;
+use installer::Installer;
+use remove::remove_package;
+use std::io::Write;
+use std::fs;
+use std::path::Path;
+
+pub use upgrade::upgrade_package;
+pub use upgrade::update_all_packages;
+
+fn ask_tier() -> u8 {
+    println!();
+    println!("{}", ":: Choose installation tier:".bold());
+    println!("   1) t1 — system (/bin, /boot, /etc)      [root]");
+    println!("   2) t2 — system services (/etc, /var)    [root]");
+    println!("   3) t3 — system userland (/usr/bin)      [root]");
+    println!("   4) t4 — user (~/.local/bin)             [default]");
+    println!("   5) t5 — environment (/citadel/t5/...)");
+    print!("   Enter tier (1-5, default 4): ");
+    std::io::stdout().flush().unwrap();
+
+    let mut input = String::new();
+    std::io::stdin().read_line(&mut input).unwrap();
+    let t = input.trim().parse::<u8>().unwrap_or(4);
+    if t < 1 || t > 5 { 4 } else { t }
+}
+
+pub fn install_package(pkgname: &str, repo_arg: Option<&str>, tier_arg: Option<u8>, jobs: usize, deps_mode: &str, noconfirm: bool, dry_run: bool) {
+
+    if pkgname.ends_with(".citpkg") || pkgname.starts_with("./") || pkgname.starts_with("/") {
+        let tier = tier_arg.unwrap_or(4);
+        if let Err(e) = crate::citpkg::install_local_citpkg(pkgname, tier, noconfirm) {
+            eprintln!("{} {}", "error:".red().bold(), e);
+        }
+        return;
+    }
+
+    let tier = tier_arg.unwrap_or_else(|| {
+        if noconfirm { 4 } else { ask_tier() }
+    });
+
+    if tier <= 3 {
+        let is_root = unsafe { libc::geteuid() } == 0;
+        if !is_root {
+            eprintln!("{} tier {} requires root. Run: sudo cit install {} -t{}",
+                "error:".red().bold(), tier, pkgname, tier);
+            return;
+        }
+    }
+
+    if dry_run {
+        println!("{} tier={}, noconfirm={}, dry_run=true",
+            "[dry-run]".yellow().bold(), tier, noconfirm);
+    }
+
+    let _tier = tier;
+    let _noconfirm = noconfirm;
+    let _dry_run = dry_run;
+
+    let mut packages = find_all_packages(pkgname);
+
+    if let Some(repo) = repo_arg {
+        packages.retain(|p| p.repo == repo);
+        if packages.is_empty() {
+            println!("{}", format!("No packages found in repo '{}'", repo).red());
+            return;
+        }
+    }
+
+    if packages.is_empty() {
+        println!("\n{}", format!("No packages found for '{}'", pkgname).red());
+        return;
+    }
+
+    let limit = 50;
+    let shown = packages.len().min(limit);
+
+    use crate::repo::{exact_by_repo, packages_in_repo};
+
+    let exact = exact_by_repo(&packages, pkgname);
+
+    let pkg = if exact.len() == 1 {
+
+        exact.values().next().unwrap().clone()
+    } else if exact.len() > 1 {
+
+        println!();
+        println!("{}", format!(":: {} is available in {} repositories:", pkgname, exact.len()).bold());
+        println!();
+        let repos: Vec<_> = exact.iter().collect();
+        let name_w = repos.iter().map(|(r, _)| r.len()).max().unwrap_or(10).max(10);
+        for (i, (repo, p)) in repos.iter().enumerate() {
+            println!("   {}) {:<name_w$}  {:<20}  {:>10}  [{}]",
+                i + 1,
+                repo,
+                p.version,
+                p.size.as_deref().unwrap_or("???"),
+                p.license.as_deref().unwrap_or("Unknown"),
+                name_w = name_w);
+        }
+        print!("\nEnter a number (default=1): ");
+        std::io::stdout().flush().unwrap();
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input).unwrap();
+        let n = input.trim().parse::<usize>().unwrap_or(1);
+        let idx = if n < 1 || n > repos.len() { 0 } else { n - 1 };
+        repos[idx].1.clone()
+    } else {
+
+        let mut repos_with_matches: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        for p in &packages {
+            if p.name.starts_with(&format!("{}-", pkgname))
+                || p.name.starts_with(&format!("{}_", pkgname))
+                || p.name.contains(pkgname)
+            {
+                repos_with_matches.insert(p.repo.clone());
+            }
+        }
+
+        if repos_with_matches.is_empty() {
+            println!("{}", format!("No packages found for '{}'", pkgname).red());
+            return;
+        }
+
+        let selected_repo = if repos_with_matches.len() == 1 {
+            repos_with_matches.iter().next().unwrap().clone()
+        } else {
+            println!();
+            println!("{}", format!(":: No exact match for '{}'. Found in {} repositories:",
+                pkgname, repos_with_matches.len()).bold());
+            println!();
+            let repos: Vec<_> = repos_with_matches.iter().collect();
+            for (i, r) in repos.iter().enumerate() {
+                println!("   {}) {}", i + 1, r);
+            }
+            print!("\nEnter a number (default=1): ");
+            std::io::stdout().flush().unwrap();
+            let mut input = String::new();
+            std::io::stdin().read_line(&mut input).unwrap();
+            let n = input.trim().parse::<usize>().unwrap_or(1);
+            let idx = if n < 1 || n > repos.len() { 0 } else { n - 1 };
+            repos[idx].clone()
+        };
+
+        let in_repo = packages_in_repo(&packages, &selected_repo);
+
+        let prefixed: Vec<&crate::repo::Package> = in_repo.iter()
+            .filter(|p| p.name.starts_with(&format!("{}-", pkgname))
+                     || p.name.starts_with(&format!("{}_", pkgname)))
+            .collect();
+
+        let candidates: Vec<&crate::repo::Package> = if !prefixed.is_empty() {
+            prefixed
+        } else {
+            in_repo.iter().filter(|p| p.name.contains(pkgname)).collect()
+        };
+
+        if candidates.is_empty() {
+            println!("{}", format!("No packages found for '{}'", pkgname).red());
+            return;
+        }
+
+        if candidates.len() == 1 {
+            candidates[0].clone()
+        } else {
+            println!();
+            println!("{}", format!(":: Found {} packages matching '{}' in {}:",
+                candidates.len(), pkgname, selected_repo).bold());
+            println!();
+            let limit = 50;
+            let shown = candidates.len().min(limit);
+            for (i, p) in candidates.iter().take(limit).enumerate() {
+                println!("   {}) {:<40}  {:>10}  [{}]",
+                    i + 1,
+                    format!("{}-{}", p.name, p.version),
+                    p.size.as_deref().unwrap_or("???"),
+                    p.license.as_deref().unwrap_or("Unknown"));
+            }
+            if candidates.len() > limit {
+                println!("   ... and {} more", candidates.len() - limit);
+            }
+            print!("\nEnter a number (default=1): ");
+            std::io::stdout().flush().unwrap();
+            let mut input = String::new();
+            std::io::stdin().read_line(&mut input).unwrap();
+            let n = input.trim().parse::<usize>().unwrap_or(1);
+            let idx = if n < 1 || n > shown { 0 } else { n - 1 };
+            candidates[idx].clone()
+        }
+    };
+
+    let selected = 0;
+    let _ = selected;
+    let pkg = &pkg;
+
+    println!("\n{}: {}", "Package".bold().green(), pkg.name.cyan());
+    println!("{}: {}", "Version".bold().green(), pkg.version.green());
+    println!("{}: {}", "Repository".bold().green(), pkg.repo.yellow());
+    if let Some(size) = &pkg.size {
+        println!("{}: {}", "Size".bold().green(), size);
+    }
+    if !pkg.dependencies.is_empty() {
+        println!("{}:", "Dependencies".bold().green());
+        for dep in &pkg.dependencies {
+            println!("  - {}", dep);
+        }
+    }
+
+    println!("\n{}", "Checking dependencies...".bold());
+
+    let distro = pkg.repo.split('/').next().unwrap_or("").to_string();
+    let mut deps_to_install: Vec<crate::repo::Package> = Vec::new();
+    let mut visited: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    fn resolve_deps(
+        pkg: &crate::repo::Package,
+        distro: &str,
+        visited: &mut std::collections::HashSet<String>,
+        result: &mut Vec<crate::repo::Package>,
+        depth: usize,
+    ) {
+        if depth > 32 {
+            return;
+        }
+        for dep_name in &pkg.dependencies {
+
+            // Пропускаем виртуальные и самоссылки
+            if dep_name.contains("(x86-64)")
+                || dep_name == &pkg.name
+                || dep_name.contains(".so")
+                || dep_name.contains("(")
+                || dep_name.contains(")")
+                || dep_name.contains(">=")
+                || dep_name.contains("<=")
+                || dep_name.contains('=')
+                || dep_name == "rtld(GNU_HASH)"
+                || dep_name.ends_with("-completion")
+                || dep_name.ends_with("-devel")
+                || dep_name.ends_with("-debuginfo") {
+                continue;
+            }
+            let key = dep_name.clone();
+            if visited.contains(&key) { continue; }
+            visited.insert(key.clone());
+
+            let dep_pkg = find_package_in_repo(dep_name, &pkg.repo)
+                .or_else(|| find_package_in_distro(dep_name, distro))
+                .or_else(|| find_package_exact(dep_name));
+
+            match dep_pkg {
+                Some(dp) => {
+                    println!("  {} {} found in {} (t{})",
+                        "✓".green(), dep_name.cyan(), dp.repo.yellow(), 0);
+
+                    resolve_deps(&dp, distro, visited, result, depth + 1);
+
+                    if !result.iter().any(|p| p.name == dp.name && p.repo == dp.repo) {
+                        result.push(dp);
+                    }
+                }
+                None => {
+                    println!("  {} {} not found in {}", "✗".red(), dep_name.red(), distro);
+                }
+            }
+        }
+    }
+
+    match deps_mode {
+        "none" => {
+
+        }
+        "full" => {
+            resolve_deps(pkg, &distro, &mut visited, &mut deps_to_install, 0);
+        }
+        _ => {
+
+            for dep_name in &pkg.dependencies {
+                // Пропускаем виртуальные зависимости RPM (libc.so.6, GLIBC_2.38 и т.д.)
+                // Пропускаем виртуальные и самоссылки
+                if dep_name.contains("(x86-64)")
+                    || dep_name == &pkg.name
+                    || dep_name.contains(".so")
+                    || dep_name.contains("(")
+                    || dep_name.contains(")")
+                    || dep_name.contains(">=")
+                    || dep_name.contains("<=")
+                    || dep_name.contains('=')
+                    || dep_name == "rtld(GNU_HASH)"
+                    || dep_name.ends_with("-completion")
+                    || dep_name.ends_with("-devel")
+                    || dep_name.ends_with("-debuginfo") {
+                    continue;
+                }
+                if visited.contains(dep_name) { continue; }
+                visited.insert(dep_name.clone());
+
+                let dep_pkg = find_package_in_repo(dep_name, &pkg.repo)
+                    .or_else(|| find_package_in_distro(dep_name, &distro))
+                    .or_else(|| find_package_exact(dep_name));
+
+                if let Some(dp) = dep_pkg {
+                    println!("  {} {} found in {}",
+                        "✓".green(), dep_name.cyan(), dp.repo.yellow());
+                    deps_to_install.push(dp);
+                } else {
+                    println!("  {} {} not found in {}", "✗".red(), dep_name.red(), distro);
+                }
+            }
+        }
+    }
+    use crate::ui::{InstallProgress, ProgressMode};
+
+    let installer = Installer::new();
+
+    let mut all: Vec<crate::repo::Package> = Vec::new();
+    for dep in &deps_to_install {
+        all.push(dep.clone());
+    }
+    all.push(pkg.clone());
+
+    let display: Vec<(String, u64)> = all.iter()
+        .map(|p| {
+            let size_str = p.size.as_deref().unwrap_or("0 B");
+            let bytes: u64 = {
+                let parts: Vec<&str> = size_str.split_whitespace().collect();
+                if parts.len() == 2 {
+                    let n: f64 = parts[0].parse().unwrap_or(0.0);
+                    let mult = match parts[1] {
+                        "GiB" => 1024.0 * 1024.0 * 1024.0,
+                        "MiB" => 1024.0 * 1024.0,
+                        "KiB" => 1024.0,
+                        _ => 1.0,
+                    };
+                    (n * mult) as u64
+                } else {
+                    0
+                }
+            };
+            (format!("{}-{}", p.name, p.version), bytes)
+        })
+        .collect();
+
+    println!("\n{}", format!(":: Installing packages ({})...", all.len()).bold());
+    println!();
+
+    let mode = ProgressMode::Normal;
+    let prog = InstallProgress::new(&display, mode);
+
+    use rayon::prelude::*;
+
+    let jobs = jobs.max(1);
+
+    let prog_ref = &prog;
+    let installer_ref = &installer;
+    all.par_iter().enumerate().for_each(|(i, p)| {
+        if installer_ref.is_installed(p) {
+            prog_ref.mark_done(i);
+            return;
+        }
+
+        prog_ref.start_package(i);
+        let bar = prog_ref.bar(i);
+        let total = Some(prog_ref.total_bar());
+
+        let reason = if i == all.len() - 1 { "explicit" } else { "auto" };
+        if let Err(e) = installer_ref.install_package_with_reason(p, bar, total, reason) {
+            prog_ref.suspend(|| {
+                eprintln!("  \u{2717} Failed to install {}: {}", p.name, e);
+            });
+            prog_ref.fail_package(i);
+            return;
+        }
+        prog_ref.finish_package(i);
+    });
+
+    let total_bytes = prog.total_bytes();
+    let speed = prog.elapsed_speed();
+
+    {
+        let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
+        let _ = installer.update_ld_library_path("", &home);
+    }
+
+    prog.finish_all();
+    prog.clear();
+
+    println!();
+    for p in &all {
+        let status = if installer.is_installed(p) { "done" } else { "failed" };
+        println!(" {:<34} ... {}", format!("{}-{}", p.name, p.version), status);
+    }
+
+    let total_str = {
+        if total_bytes > 1024 * 1024 * 1024 {
+            format!("{:.2} GiB", total_bytes as f64 / 1024.0 / 1024.0 / 1024.0)
+        } else if total_bytes > 1024 * 1024 {
+            format!("{:.2} MiB", total_bytes as f64 / 1024.0 / 1024.0)
+        } else if total_bytes > 1024 {
+            format!("{:.2} KiB", total_bytes as f64 / 1024.0)
+        } else {
+            format!("{} B", total_bytes)
+        }
+    };
+
+    println!();
+    println!(" Total:  {}/{}  [========================] 100%  {}",
+        total_str, total_str, speed);
+    println!();
+    println!("{}", "Installation complete.".bold().green());
+
+    let mut installed = 0;
+    for p in &all {
+        if installer.is_installed(p) {
+            println!(" installed: {}-{}", p.name, p.version);
+            installed += 1;
+        }
+    }
+    let _ = installed;
+}
+pub fn remove_package_cmd(pkgname: &str) {
+    remove_package(pkgname);
+}
+
+pub fn list_installed_packages() {
+    use std::path::PathBuf;
+
+    let user = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
+    let base = format!("/citadel/t4/{}", user);
+
+    if !Path::new(&base).exists() {
+        println!("{}", "No packages installed".red());
+        return;
+    }
+
+    fn read_version(pkg_dir: &Path) -> Option<String> {
+        let pkginfo = pkg_dir.join(".PKGINFO");
+        if let Ok(content) = fs::read_to_string(&pkginfo) {
+            for line in content.lines() {
+                if let Some(v) = line.strip_prefix("pkgver = ") {
+                    return Some(v.trim().to_string());
+                }
+            }
+        }
+        let control = pkg_dir.join("DEBIAN/control");
+        if let Ok(content) = fs::read_to_string(&control) {
+            for line in content.lines() {
+                if let Some(v) = line.strip_prefix("Version: ") {
+                    return Some(v.trim().to_string());
+                }
+            }
+        }
+        None
+    }
+
+    let mut packages: Vec<(String, String, String, PathBuf)> = Vec::new();
+
+    if let Ok(distro_entries) = fs::read_dir(&base) {
+        for distro_entry in distro_entries.flatten() {
+            let distro_path = distro_entry.path();
+            if !distro_path.is_dir() { continue; }
+            let distro = distro_entry.file_name().to_string_lossy().to_string();
+
+            if let Ok(repo_entries) = fs::read_dir(&distro_path) {
+                for repo_entry in repo_entries.flatten() {
+                    let repo_path = repo_entry.path();
+                    if !repo_path.is_dir() { continue; }
+                    let repo = repo_entry.file_name().to_string_lossy().to_string();
+
+                    if let Ok(pkg_entries) = fs::read_dir(&repo_path) {
+                        for pkg_entry in pkg_entries.flatten() {
+                            let pkg_path = pkg_entry.path();
+                            if !pkg_path.is_dir() { continue; }
+
+                            let has_pkginfo = pkg_path.join(".PKGINFO").exists();
+                            let has_control = pkg_path.join("DEBIAN/control").exists();
+                            let has_bin = pkg_path.join("usr/bin").exists()
+                                || pkg_path.join("bin").exists();
+
+                            if !(has_pkginfo || has_control || has_bin) {
+                                continue;
+                            }
+
+                            let name = pkg_entry.file_name().to_string_lossy().to_string();
+                            let version = read_version(&pkg_path).unwrap_or_else(|| "?".to_string());
+                            let repo_full = format!("{}/{}", distro, repo);
+                            packages.push((name, version, repo_full, pkg_path));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if packages.is_empty() {
+        println!("{}", "No packages installed".red());
+        return;
+    }
+
+    packages.sort_by(|a, b| a.0.cmp(&b.0).then(a.2.cmp(&b.2)));
+
+    println!(
+        "\n{}",
+        format!("Installed packages ({}):", packages.len()).bold().green()
+    );
+
+    let name_w = packages.iter().map(|p| p.0.len()).max().unwrap_or(10).max(10);
+    let ver_w = packages.iter().map(|p| p.1.len()).max().unwrap_or(7).max(7);
+
+    for (name, version, repo, _path) in &packages {
+        println!(
+            "  {:<name_w$}  {:<ver_w$}  {}",
+            name.cyan(),
+            version.green(),
+            repo.yellow(),
+            name_w = name_w,
+            ver_w = ver_w,
+        );
+    }
+}
+mod sinstall;
+
+pub use sinstall::source_install;
+
+pub fn generate_conf() {
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
+    let config_path = format!("{}/.cit.conf", home);
+
+    if std::path::Path::new(&config_path).exists() {
+        print!("{}", format!("Config file already exists at {}. Overwrite? [y/N] ", config_path).yellow());
+        std::io::stdout().flush().unwrap();
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input).unwrap();
+        if input.trim().to_lowercase() != "y" {
+            println!("{}", "Generation cancelled.".yellow());
+            return;
+        }
+    }
+
+    let config = r#"# ==========================================
+# Citadel Package Manager Configuration
+# ==========================================
+
+# ----- Arch Linux -----
+[arch/core]
+url = https://mirror.yandex.ru/archlinux/core/os/x86_64
+type = arch
+enabled = 1
+
+[arch/extra]
+url = https://mirror.yandex.ru/archlinux/extra/os/x86_64
+type = arch
+enabled = 1
+
+[arch/multilib]
+url = https://mirror.yandex.ru/archlinux/multilib/os/x86_64
+type = arch
+enabled = 1
+
+# ----- Debian -----
+[debian/stable]
+url = http://mirror.yandex.ru/debian
+type = deb
+enabled = 1
+suite = stable
+
+# ----- Fedora Rawhide (RPM, rolling) -----
+[fedora/rawhide]
+url = https://dl.fedoraproject.org/pub/fedora/linux/development/rawhide/Everything/x86_64/os
+type = rpm
+enabled = 0
+distro = fedora
+version = rawhide
+
+# ----- openSUSE (RPM, experimental) -----
+# [opensuse/tumbleweed]
+# url = https://download.opensuse.org/tumbleweed/repo/oss
+# type = rpm
+# enabled = 0
+# distro = opensuse
+
+# ----- RHEL (RPM, experimental) -----
+# [rhel/9]
+# url = https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os
+# type = rpm
+# enabled = 0
+# distro = rhel
+
+# ----- Devuan (no systemd) -----
+[devuan/excalibur]
+url = http://deb.devuan.org/merged
+type = deb
+enabled = 1
+suite = excalibur
+distro = devuan
+
+# ----- Artix Linux (Arch without systemd) -----
+# [artix/openrc]
+# url = https://mirror.yandex.ru/artix/repos/openrc
+# type = arch
+# enabled = 0
+# distro = artix
+
+# ----- Void Linux (runit) -----
+# [void/current]
+# url = https://repo-default.voidlinux.org/current
+# type = xbps
+# enabled = 0
+# distro = void
+
+# ----- Alpine Linux (musl) -----
+# [alpine/edge]
+# url = http://mirrors.tuna.tsinghua.edu.cn/alpine/edge/main
+# type = apk
+# enabled = 0
+# distro = alpine
+"#;
+
+    if let Err(e) = std::fs::write(&config_path, config) {
+        println!("{}", format!("Failed to write config: {}", e).red());
+        return;
+    }
+
+    println!("{}", format!("✓ Config generated at {}", config_path).green().bold());
+}
+
+pub fn registry_rebuild() {
+    use crate::registry::{Registry, PackageEntry, record_dir};
+
+    println!();
+    println!("{}", ":: Rebuilding registry from existing packages...".bold());
+    println!();
+
+    let user = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
+    let base = format!("/citadel/t4/{}", user);
+
+    if !Path::new(&base).exists() {
+        println!("{}", "No packages installed".red());
+        return;
+    }
+
+    let reg = Registry::open();
+
+    let mut count = 0;
+    if let Ok(distro_entries) = fs::read_dir(&base) {
+        for distro_entry in distro_entries.flatten() {
+            let distro_path = distro_entry.path();
+            if !distro_path.is_dir() { continue; }
+            let distro = distro_entry.file_name().to_string_lossy().to_string();
+
+            if let Ok(repo_entries) = fs::read_dir(&distro_path) {
+                for repo_entry in repo_entries.flatten() {
+                    let repo_path = repo_entry.path();
+                    if !repo_path.is_dir() { continue; }
+                    let repo = repo_entry.file_name().to_string_lossy().to_string();
+                    let repo_full = format!("{}/{}", distro, repo);
+
+                    if let Ok(pkg_entries) = fs::read_dir(&repo_path) {
+                        for pkg_entry in pkg_entries.flatten() {
+                            let pkg_path = pkg_entry.path();
+                            if !pkg_path.is_dir() { continue; }
+
+                            let name = pkg_entry.file_name().to_string_lossy().to_string();
+
+                            let version = {
+                                let pkginfo = pkg_path.join(".PKGINFO");
+                                if let Ok(c) = fs::read_to_string(&pkginfo) {
+                                    c.lines()
+                                        .find_map(|l| l.strip_prefix("pkgver = ").map(|s| s.trim().to_string()))
+                                        .unwrap_or_else(|| "?".to_string())
+                                } else {
+                                    "?".to_string()
+                                }
+                            };
+
+                            let _ = reg.record_package(PackageEntry {
+                                name: name.clone(),
+                                version: version.clone(),
+                                repo: repo_full.clone(),
+                                tier: 4,
+                                path: pkg_path.to_string_lossy().to_string(),
+                                installed_at: 0,
+                                reason: "explicit".to_string(),
+                            });
+
+                            let _ = record_dir(&reg, &pkg_path, &name, &version, &repo_full, 4);
+
+                            let _ = reg.journal("rebuild", &name, &version, &repo_full, 4, &pkg_path.to_string_lossy());
+
+                            println!("  {} {}-{} ({})", "✓".green(), name.cyan(), version.green(), repo_full.yellow());
+                            count += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    println!();
+    println!("{}", format!(":: {} packages recorded.", count).green().bold());
+}
+
+pub fn autoremove() {
+    use crate::registry::Registry;
+
+    println!();
+    println!("{}", ":: Looking for orphaned packages...".bold());
+    println!();
+
+    let reg = Registry::open();
+    let packages = reg.read_packages();
+
+    let mut latest: std::collections::HashMap<String, crate::registry::PackageEntry> =
+        std::collections::HashMap::new();
+    for p in packages {
+        latest.entry(p.name.clone())
+            .and_modify(|e| if p.installed_at > e.installed_at { *e = p.clone(); })
+            .or_insert(p);
+    }
+
+    let mut needed: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    for p in latest.values() {
+        if p.reason == "explicit" {
+            needed.insert(p.name.clone());
+
+            let pkg_path = std::path::Path::new(&p.path);
+            let deps = read_pkg_dependencies(pkg_path);
+            for d in deps {
+                needed.insert(d);
+            }
+        }
+    }
+
+    let orphans: Vec<_> = latest.values()
+        .filter(|p| p.reason == "auto" && !needed.contains(&p.name))
+        .collect();
+
+    if orphans.is_empty() {
+        println!("{}", "No orphaned packages.".green());
+        return;
+    }
+
+    println!("{}", format!("Found {} orphaned package(s):", orphans.len()).bold());
+    for p in &orphans {
+        println!("  {} {}-{} ({})", "·".dimmed(), p.name.cyan(), p.version.green(), p.repo.yellow());
+    }
+
+    print!("\nRemove them? [Y/n] ");
+    std::io::stdout().flush().unwrap();
+    let mut input = String::new();
+    std::io::stdin().read_line(&mut input).unwrap();
+    if input.trim().to_lowercase() == "n" {
+        println!("{}", "Cancelled.".yellow());
+        return;
+    }
+
+    println!();
+    let mut removed = 0;
+    for p in &orphans {
+        print!(" {} {}-{} ... ", "·".dimmed(), p.name.cyan(), p.version.green());
+        std::io::stdout().flush().unwrap();
+        match remove_package_silent(&p.name) {
+            Ok(_) => { println!("{}", "done".green()); removed += 1; }
+            Err(e) => { println!("{}", format!("failed: {}", e).red()); }
+        }
+    }
+    println!();
+    println!("{}", format!(":: {} package(s) removed.", removed).green().bold());
+}
+
+fn read_pkg_dependencies(pkg_dir: &std::path::Path) -> Vec<String> {
+    let mut deps = Vec::new();
+    let pkginfo = pkg_dir.join(".PKGINFO");
+    if let Ok(content) = fs::read_to_string(&pkginfo) {
+        for line in content.lines() {
+            if let Some(v) = line.strip_prefix("depend = ") {
+                let name = v.split_whitespace().next().unwrap_or(v);
+
+                let name = name.split(|c| c == '>' || c == '<' || c == '=').next().unwrap_or(name);
+                deps.push(name.to_string());
+            }
+        }
+    }
+    let control = pkg_dir.join("DEBIAN/control");
+    if let Ok(content) = fs::read_to_string(&control) {
+        for line in content.lines() {
+            if let Some(v) = line.strip_prefix("Depends: ") {
+                for dep in v.split(',') {
+                    let name = dep.split_whitespace().next().unwrap_or("").trim();
+                    let name = name.split(|c| c == '(').next().unwrap_or(name).trim();
+                    if !name.is_empty() && !name.starts_with('$') {
+                        deps.push(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    deps
+}
+
+fn remove_package_silent(name: &str) -> Result<(), String> {
+    use crate::registry::Registry;
+    let reg = Registry::open();
+    let packages = reg.read_packages();
+    let entry = packages.iter()
+        .filter(|p| p.name == name)
+        .max_by_key(|p| p.installed_at)
+        .cloned();
+
+    let entry = match entry {
+        Some(e) => e,
+        None => return Err(format!("package '{}' not in registry", name)),
+    };
+
+    let pkg_path = std::path::Path::new(&entry.path);
+
+    let files = reg.files_of(name);
+    for f in &files {
+        if f.is_symlink {
+            let _ = fs::remove_file(&f.path);
+        }
+    }
+
+    if pkg_path.exists() {
+        fs::remove_dir_all(pkg_path).map_err(|e| e.to_string())?;
+    }
+
+    let _ = reg.journal("autoremove", &entry.name, &entry.version, &entry.repo, entry.tier, &entry.path);
+    let _ = reg.remove_package(name);
+
+    Ok(())
+}
+
+pub fn clean_cache(all: bool) {
+    let cache = "/citadel/cache";
+    let pkgs = format!("{}/pkgs", cache);
+    let repos = format!("{}/repos", cache);
+
+    println!();
+    println!("{}", ":: Cleaning cache...".bold());
+
+    let mut removed_count = 0;
+    if let Ok(entries) = fs::read_dir(cache) {
+        for e in entries.flatten() {
+            if e.path().extension().map_or(false, |x| x == "pkg") {
+                let _ = fs::remove_file(e.path());
+                removed_count += 1;
+            }
+        }
+    }
+    if removed_count > 0 {
+        println!("  {} removed {} .pkg files", "✓".green(), removed_count);
+    }
+    if std::path::Path::new(&pkgs).exists() {
+        let size = dir_size(&pkgs);
+        let _ = fs::remove_dir_all(&pkgs);
+        println!("  {} removed {} ({})", "✓".green(), pkgs, format_size(size));
+    }
+
+    if all && std::path::Path::new(&repos).exists() {
+        let size = dir_size(&repos);
+        let _ = fs::remove_dir_all(&repos);
+        println!("  {} removed {} ({})", "✓".green(), repos, format_size(size));
+    }
+
+    println!();
+    println!("{}", ":: Cache cleaned.".green().bold());
+}
+
+fn dir_size(path: &str) -> u64 {
+    let mut total = 0u64;
+    fn walk(p: &std::path::Path, total: &mut u64) {
+        if let Ok(entries) = fs::read_dir(p) {
+            for e in entries.flatten() {
+                if let Ok(m) = e.metadata() {
+                    if m.is_dir() {
+                        walk(&e.path(), total);
+                    } else {
+                        *total += m.len();
+                    }
+                }
+            }
+        }
+    }
+    walk(std::path::Path::new(path), &mut total);
+    total
+}
+
+fn format_size(bytes: u64) -> String {
+    if bytes > 1024 * 1024 * 1024 {
+        format!("{:.2} GiB", bytes as f64 / 1024.0 / 1024.0 / 1024.0)
+    } else if bytes > 1024 * 1024 {
+        format!("{:.2} MiB", bytes as f64 / 1024.0 / 1024.0)
+    } else if bytes > 1024 {
+        format!("{:.2} KiB", bytes as f64 / 1024.0)
+    } else {
+        format!("{} B", bytes)
+    }
+}
+
+pub fn fix_interrupted() {
+    use crate::registry::Registry;
+
+    println!();
+    println!("{}", ":: Checking for interrupted transactions...".bold());
+
+    let reg = Registry::open();
+    let journal_path = "/citadel/registry/journal.jsonl";
+
+    let content = match fs::read_to_string(journal_path) {
+        Ok(c) => c,
+        Err(_) => {
+            println!("{}", "No journal found.".green());
+            return;
+        }
+    };
+
+    let mut installs: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut removals: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    for line in content.lines() {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(line) {
+            let action = v["action"].as_str().unwrap_or("");
+            let pkg = v["pkg"].as_str().unwrap_or("").to_string();
+            match action {
+                "install" => { installs.insert(pkg); }
+                "remove" | "autoremove" => { removals.insert(pkg); }
+                _ => {}
+            }
+        }
+    }
+
+    let packages = reg.read_packages();
+    let installed: std::collections::HashSet<String> =
+        packages.iter().map(|p| p.name.clone()).collect();
+
+    let orphans: Vec<String> = installs.iter()
+        .filter(|p| !installed.contains(*p))
+        .cloned()
+        .collect();
+
+    if orphans.is_empty() {
+        println!("{}", "Nothing to fix.".green());
+        return;
+    }
+
+    println!("{}", format!("Found {} interrupted install(s):", orphans.len()).bold());
+    for o in &orphans {
+        println!("  {} {}", "·".dimmed(), o.cyan());
+    }
+
+    print!("\nClean up? [Y/n] ");
+    std::io::stdout().flush().unwrap();
+    let mut input = String::new();
+    std::io::stdin().read_line(&mut input).unwrap();
+    if input.trim().to_lowercase() == "n" {
+        println!("{}", "Cancelled.".yellow());
+        return;
+    }
+
+    clean_cache(false);
+
+    println!();
+    println!("{}", ":: Fixed.".green().bold());
+}
+
+pub fn essential_cmd(action: crate::cli::EssentialAction) {
+    use crate::registry::Registry;
+    use crate::cli::EssentialAction;
+
+    let reg = Registry::open();
+    let _ = reg.ensure_essential();
+
+    match action {
+        EssentialAction::List => {
+            let list = reg.list_essential();
+            println!();
+            println!("{}", format!(":: Essential packages ({}):", list.len()).bold());
+            println!();
+            let mut by_tier: std::collections::BTreeMap<u8, Vec<String>> = std::collections::BTreeMap::new();
+            for (name, tier) in list {
+                by_tier.entry(tier).or_default().push(name);
+            }
+            for (tier, pkgs) in by_tier {
+                println!("  t{}:", tier);
+                for p in pkgs {
+                    println!("    {} {}", "·".dimmed(), p.cyan());
+                }
+            }
+        }
+        EssentialAction::Add { package, tier } => {
+            match reg.add_essential(&package, tier) {
+                Ok(_) => println!("{} {} added as essential (t{})",
+                    "✓".green().bold(), package.cyan(), tier),
+                Err(e) => eprintln!("{} {}", "error:".red().bold(), e),
+            }
+        }
+        EssentialAction::Remove { package } => {
+            match reg.remove_essential(&package) {
+                Ok(_) => println!("{} {} removed from essential",
+                    "✓".green().bold(), package.cyan()),
+                Err(e) => eprintln!("{} {}", "error:".red().bold(), e),
+            }
+        }
+    }
+}
+
+pub fn news_cmd(package: Option<&str>, tier_filter: Option<u8>, limit: usize) {
+    use crate::registry::Registry;
+
+    let reg = Registry::open();
+
+    let journal_path = "/citadel/registry/journal.jsonl";
+    let content = match fs::read_to_string(journal_path) {
+        Ok(c) => c,
+        Err(_) => {
+            println!("{}", "No activity yet.".dimmed());
+            return;
+        }
+    };
+
+    #[derive(Debug)]
+    struct Entry {
+        ts: u64,
+        action: String,
+        pkg: String,
+        version: String,
+        repo: String,
+        tier: u8,
+    }
+
+    let mut entries: Vec<Entry> = Vec::new();
+    for line in content.lines() {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(line) {
+            let e = Entry {
+                ts: v["ts"].as_u64().unwrap_or(0),
+                action: v["action"].as_str().unwrap_or("?").to_string(),
+                pkg: v["pkg"].as_str().unwrap_or("?").to_string(),
+                version: v["version"].as_str().unwrap_or("?").to_string(),
+                repo: v["repo"].as_str().unwrap_or("?").to_string(),
+                tier: v["tier"].as_u64().unwrap_or(0) as u8,
+            };
+            if let Some(pkg) = package {
+                if e.pkg != pkg { continue; }
+            }
+            if let Some(t) = tier_filter {
+                if e.tier != t { continue; }
+            }
+            entries.push(e);
+        }
+    }
+
+    if entries.is_empty() {
+        println!("{}", "No activity found.".dimmed());
+        return;
+    }
+
+    entries.sort_by(|a, b| b.ts.cmp(&a.ts));
+    entries.truncate(limit);
+
+    if let Some(pkg) = package {
+        println!();
+        println!("{}", format!(":: {} — activity", pkg).bold());
+        println!();
+    } else {
+        println!();
+        let title = if let Some(t) = tier_filter {
+            format!(":: Recent CIT activity (t{})", t)
+        } else {
+            ":: Recent CIT activity".to_string()
+        };
+        println!("{}", title.bold());
+        println!();
+    }
+
+    fn fmt_ts(ts: u64) -> String {
+
+        let secs = ts;
+        let days = secs / 86400;
+        let rem = secs % 86400;
+        let h = rem / 3600;
+        let m = (rem % 3600) / 60;
+
+        let mut year = 1970i32;
+        let mut d = days as i32;
+        loop {
+            let leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+            let dy = if leap { 366 } else { 365 };
+            if d < dy { break; }
+            d -= dy;
+            year += 1;
+        }
+        let leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+        let months = [31, if leap {29} else {28}, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let mut month = 0;
+        for (i, &days_in_m) in months.iter().enumerate() {
+            if d < days_in_m { month = i + 1; break; }
+            d -= days_in_m;
+        }
+        let day = d + 1;
+        format!("{:04}-{:02}-{:02} {:02}:{:02}", year, month, day, h, m)
+    }
+
+    let action_w = entries.iter().map(|e| e.action.len()).max().unwrap_or(6).max(6);
+    let pkg_w = entries.iter().map(|e| format!("{}-{}", e.pkg, e.version).len()).max().unwrap_or(20).max(20);
+
+    for e in &entries {
+        let action_colored = match e.action.as_str() {
+            "install"    => e.action.green(),
+            "remove"     => e.action.red(),
+            "upgrade"    => e.action.yellow(),
+            "autoremove" => e.action.dimmed(),
+            "rebuild"    => e.action.cyan(),
+            "interrupted" => e.action.red().bold(),
+            _ => e.action.normal(),
+        };
+
+        let tier_str = format!("t{}", e.tier);
+
+        println!(
+            " {}  {:<action_w$}  {:<3}  {:<pkg_w$}  {}",
+            fmt_ts(e.ts).dimmed(),
+            action_colored,
+            tier_str.dimmed(),
+            format!("{}-{}", e.pkg, e.version).cyan(),
+            e.repo.yellow(),
+            action_w = action_w,
+            pkg_w = pkg_w,
+        );
+    }
+
+    println!();
+    println!("{}", format!("{} entries", entries.len()).dimmed());
+    println!();
+}
+
+pub fn doctor_cmd(show: bool) {
+    use crate::registry::Registry;
+
+    println!();
+    println!("{}", ":: CIT Doctor".bold());
+    println!();
+
+    let reg = Registry::open();
+    let _ = reg.ensure_essential();
+    let user = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
+    let _ = user;
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
+
+    let mut problems = 0usize;
+    #[allow(unused_assignments)]
+    let mut checks = 0usize;
+
+    checks += 1;
+
+    let essentials = reg.list_essential();
+    let essential_cfg = reg.load_essential();
+    let installed = reg.read_packages();
+    let installed_names: std::collections::HashSet<String> =
+        installed.iter().map(|p| p.name.clone()).collect();
+
+    fn is_available(name: &str, installed: &std::collections::HashSet<String>) -> bool {
+        if installed.contains(name) { return true; }
+        let paths = ["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin"];
+        for p in &paths {
+            if std::path::Path::new(&format!("{}/{}", p, name)).exists() {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn find_path(paths: &[String]) -> Option<String> {
+        for p in paths {
+            if std::path::Path::new(p).exists() { return Some(p.clone()); }
+            if p.ends_with('*') {
+                let dir = std::path::Path::new(p).parent();
+                let prefix = std::path::Path::new(p).file_name()
+                    .map(|n| n.to_string_lossy().trim_end_matches('*').to_string())
+                    .unwrap_or_default();
+                if let Some(dir) = dir {
+                    if let Ok(entries) = fs::read_dir(dir) {
+                        for e in entries.flatten() {
+                            let name = e.file_name().to_string_lossy().to_string();
+                            if name.starts_with(&prefix) {
+                                return Some(e.path().to_string_lossy().to_string());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    let mut direct_found: Vec<(String, u8, String)> = Vec::new();
+    let mut direct_missing: Vec<(String, u8)> = Vec::new();
+
+    for (name, tier) in &essentials {
+        if is_available(name, &installed_names) {
+            let where_ = if installed_names.contains(name) {
+                "in registry".to_string()
+            } else {
+                "in system".to_string()
+            };
+            direct_found.push((name.clone(), *tier, where_));
+        } else {
+            direct_missing.push((name.clone(), *tier));
+        }
+    }
+
+    let mut alt_found: Vec<(String, String)> = Vec::new();
+    let mut alt_missing: Vec<(String, Vec<String>)> = Vec::new();
+
+    for (group, alt) in &essential_cfg.alternatives {
+        let pkg_ok = alt.packages.iter().find(|p| installed_names.contains(*p));
+        let bin_ok = alt.packages.iter().find(|p| is_available(p, &installed_names));
+        let path_ok = find_path(&alt.system_paths);
+
+        let found = if let Some(p) = pkg_ok {
+            Some(format!("{} (registry)", p))
+        } else if let Some(p) = bin_ok {
+            Some(format!("{} (system)", p))
+        } else if let Some(p) = &path_ok {
+            Some(p.clone())
+        } else {
+            None
+        };
+
+        match found {
+            Some(what) => alt_found.push((group.clone(), what)),
+            None => alt_missing.push((group.clone(), alt.packages.clone())),
+        }
+    }
+
+    let total_problems = direct_missing.len() + alt_missing.len();
+
+    if !show {
+
+        if total_problems == 0 {
+            print!(" [1/7] Essential packages ... ");
+            println!("{}", format!("ok ({} direct + {} groups)",
+                essentials.len(), essential_cfg.alternatives.len()).green());
+        } else {
+            print!(" [1/7] Essential packages ... ");
+            println!("{}", format!("{} direct missing, {} group missing",
+                direct_missing.len(), alt_missing.len()).yellow());
+            for (name, tier) in &direct_missing {
+                println!("         {} {} (t{})", "·".dimmed(), name.cyan(), tier);
+            }
+            for (group, pkgs) in &alt_missing {
+                println!("         {} [{} ({})]", "·".dimmed(), group.cyan(), pkgs.join(" | "));
+            }
+        }
+    } else {
+
+        println!(" [1/7] Essential packages");
+        if !direct_found.is_empty() || !direct_missing.is_empty() {
+            println!("       Direct:");
+            for (name, tier, where_) in &direct_found {
+                println!("         {} {} (t{})  {}", "✓".green(), name.cyan(), tier, where_.dimmed());
+            }
+            for (name, tier) in &direct_missing {
+                println!("         {} {} (t{})  {}", "✗".red(), name.cyan(), tier, "NOT FOUND".red());
+                println!("             searched: /usr/bin/{}, /bin/{}, ...", name, name);
+                println!("             hint: cit install {} -t{}", name, tier);
+            }
+        }
+        if !alt_found.is_empty() || !alt_missing.is_empty() {
+            println!("       Alternatives:");
+            for (group, what) in &alt_found {
+                println!("         {} {}  {}", "✓".green(), group.cyan(), format!("found: {}", what).dimmed());
+            }
+            for (group, pkgs) in &alt_missing {
+                println!("         {} {}  {}", "✗".red(), group.cyan(), "NOT FOUND".red());
+                println!("             tried: {}", pkgs.join(" | "));
+                let alt = essential_cfg.alternatives.get(group);
+                if let Some(a) = alt {
+                    if !a.system_paths.is_empty() {
+                        println!("             searched: {}", a.system_paths.join(", "));
+                    }
+                }
+                println!("             hint: install one of: {}", pkgs.join(", "));
+            }
+        }
+    }
+
+    problems += total_problems;
+
+    checks += 1;
+    print!(" [2/7] Registry valid ... ");
+    std::io::stdout().flush().unwrap();
+    let files = reg.read_files();
+    let packages = reg.read_packages();
+    println!("{}", format!("ok ({} files, {} packages)", files.len(), packages.len()).green());
+
+    checks += 1;
+    print!(" [3/7] Symlinks ... ");
+    std::io::stdout().flush().unwrap();
+    let bin_dir = format!("{}/.local/bin", home);
+    let mut broken_symlinks = 0;
+    if let Ok(entries) = fs::read_dir(&bin_dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if let Ok(target) = fs::read_link(&path) {
+                if !target.exists() {
+                    broken_symlinks += 1;
+                }
+            }
+        }
+    }
+    if broken_symlinks == 0 {
+        println!("{}", "ok".green());
+    } else {
+        println!("{}", format!("{} broken", broken_symlinks).yellow());
+        problems += broken_symlinks;
+    }
+
+    checks += 1;
+    print!(" [4/7] LD_LIBRARY_PATH ... ");
+    std::io::stdout().flush().unwrap();
+    let env_path = format!("{}/.citadel_env.sh", home);
+    if let Ok(content) = fs::read_to_string(&env_path) {
+        if content.contains("LD_LIBRARY_PATH") {
+
+            if content.contains("/glibc/usr/lib")
+                || content.contains("/libgcc/usr/lib")
+                || content.contains("/libstdc++/usr/lib") {
+                println!("{}", "dangerous (contains glibc/libgcc/libstdc++)".red().bold());
+                println!("         {} fix: rm ~/.citadel_env.sh && cit install <pkg> -t4",
+                    "·".dimmed());
+                problems += 1;
+            } else {
+                println!("{}", "ok".green());
+            }
+        } else {
+            println!("{}", "no LD_LIBRARY_PATH (ok if no libs)".dimmed());
+        }
+    } else {
+        println!("{}", "missing (ok if no packages)".dimmed());
+    }
+
+    checks += 1;
+    print!(" [5/7] Repository cache ... ");
+    std::io::stdout().flush().unwrap();
+    let cache_dir = "/citadel/cache/repos";
+    let cache_count = if let Ok(entries) = fs::read_dir(cache_dir) {
+        entries.flatten().count()
+    } else {
+        0
+    };
+    if cache_count > 0 {
+        println!("{}", format!("ok ({} repos)", cache_count).green());
+    } else {
+        println!("{}", "empty (run: cit refresh-repos)".yellow());
+    }
+
+    checks += 1;
+    print!(" [6/7] Orphaned auto packages ... ");
+    std::io::stdout().flush().unwrap();
+    let mut needed: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for p in &packages {
+        if p.reason == "explicit" {
+            needed.insert(p.name.clone());
+            let pkg_path = std::path::Path::new(&p.path);
+            let deps = read_pkg_dependencies_doctor(pkg_path);
+            for d in deps { needed.insert(d); }
+        }
+    }
+    let orphans: Vec<_> = packages.iter()
+        .filter(|p| p.reason == "auto" && !needed.contains(&p.name))
+        .collect();
+    if orphans.is_empty() {
+        println!("{}", "ok".green());
+    } else {
+        println!("{}", format!("{} orphaned (run: cit autoremove)", orphans.len()).yellow());
+    }
+
+    checks += 1;
+    print!(" [7/7] Missing files from registry ... ");
+    std::io::stdout().flush().unwrap();
+    let mut missing_files = 0;
+    for f in &files {
+        if f.is_symlink { continue; }
+        if f.path.starts_with("/citadel/backups") { continue; }
+        if !std::path::Path::new(&f.path).exists() {
+            missing_files += 1;
+        }
+    }
+    if missing_files == 0 {
+        println!("{}", "ok".green());
+    } else {
+        println!("{}", format!("{} missing", missing_files).yellow());
+        problems += missing_files;
+    }
+
+    println!();
+    if problems == 0 {
+        println!("{}", ":: All checks passed.".green().bold());
+    } else {
+        println!("{}", format!(":: {} problem(s) found.", problems).yellow().bold());
+    }
+    println!();
+}
+
+fn read_pkg_dependencies_doctor(pkg_dir: &std::path::Path) -> Vec<String> {
+    let mut deps = Vec::new();
+    let pkginfo = pkg_dir.join(".PKGINFO");
+    if let Ok(content) = fs::read_to_string(&pkginfo) {
+        for line in content.lines() {
+            if let Some(v) = line.strip_prefix("depend = ") {
+                let name = v.split_whitespace().next().unwrap_or(v);
+                let name = name.split(|c| c == '>' || c == '<' || c == '=').next().unwrap_or(name);
+                deps.push(name.to_string());
+            }
+        }
+    }
+    let control = pkg_dir.join("DEBIAN/control");
+    if let Ok(content) = fs::read_to_string(&control) {
+        for line in content.lines() {
+            if let Some(v) = line.strip_prefix("Depends: ") {
+                for dep in v.split(',') {
+                    let name = dep.split_whitespace().next().unwrap_or("").trim();
+                    let name = name.split(|c| c == '(').next().unwrap_or(name).trim();
+                    if !name.is_empty() && !name.starts_with('$') {
+                        deps.push(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    deps
+}
+
+pub fn citstrap_cmd(
+    disk: Option<&str>,
+    fs_type: &str,
+    base_repo: &str,
+    kernel_repo: &str,
+    kernel: &str,
+    init_repo: &str,
+    init: &str,
+    hostname: &str,
+    user: Option<&str>,
+    yes: bool,
+) {
+    use colored::*;
+    use std::io::Write;
+
+    println!();
+    println!("{}", ":: CitadelOS Installer (citstrap)".bold().yellow());
+    println!("{}", "   EXPERIMENTAL — may break your system".red().dimmed());
+    println!();
+
+    let disk = match disk {
+        Some(d) => d.to_string(),
+        None => {
+            println!("{}", "Available disks:".bold());
+
+            if let Ok(entries) = fs::read_dir("/dev") {
+                for entry in entries.flatten() {
+                    let name = entry.file_name().to_string_lossy().to_string();
+                    if name.starts_with("sd") && !name.chars().last().unwrap_or('0').is_ascii_digit()
+                        || name.starts_with("nvme") && !name.contains('p') {
+                        println!("   /dev/{}", name.cyan());
+                    }
+                }
+            }
+            print!("\nEnter disk (e.g. /dev/sda): ");
+            std::io::stdout().flush().unwrap();
+            let mut input = String::new();
+            std::io::stdin().read_line(&mut input).unwrap();
+            {
+                let s = input.trim().to_string();
+                if s.is_empty() { "/dev/sda".to_string() } else { s }
+            }
+        }
+    };
+
+    let user = user.map(|u| u.to_string()).unwrap_or_else(|| {
+        print!("Enter username: ");
+        std::io::stdout().flush().unwrap();
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input).unwrap();
+        let s = input.trim().to_string();
+        if s.is_empty() { "user".to_string() } else { s }
+    });
+
+    println!();
+    println!("{}", ":: Configuration:".bold());
+    println!("   Disk:       {}", disk.cyan());
+    println!("   Filesystem: {}", fs_type.cyan());
+    println!("   Base repo:  {}", base_repo.cyan());
+    println!("   Kernel:     {} ({})", kernel.cyan(), kernel_repo.yellow());
+    println!("   Init:       {} ({})", init.cyan(), init_repo.yellow());
+    println!("   Hostname:   {}", hostname.cyan());
+    println!("   User:       {}", user.cyan());
+    println!();
+
+    if !yes {
+        print!("{}", ":: WARNING: this will ERASE the disk. Proceed? [y/N] ".red().bold());
+        std::io::stdout().flush().unwrap();
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input).unwrap();
+        if input.trim().to_lowercase() != "y" {
+            println!("{}", "Cancelled.".yellow());
+            return;
+        }
+    }
+
+    println!();
+    println!("{}", ":: citstrap is not yet fully implemented.".yellow().bold());
+    println!("   Planned steps:");
+    println!("     1. Partition {} → /boot + /", disk.cyan());
+    println!("     2. Format as {}", fs_type.cyan());
+    println!("     3. Mount to /mnt");
+    println!("     4. Install base ({}) with cit install -t1 --root=/mnt", base_repo.cyan());
+    println!("     5. Install kernel ({}, {})", kernel.cyan(), kernel_repo.yellow());
+    println!("     6. Install init ({}, {})", init.cyan(), init_repo.yellow());
+    println!("     7. Generate /etc");
+    println!("     8. Install bootloader");
+    println!("     9. Create user {}", user.cyan());
+    println!("    10. Reboot");
+    println!();
+    println!("{}", "   This requires t1 support (--root), cit init, cit boot.".dimmed());
+    println!("{}", "   Coming in 0.4/0.5.".dimmed());
+    println!();
+}

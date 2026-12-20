@@ -1,0 +1,139 @@
+.TH SETUP-DESKTOP 1 "December 2026" "setup-desktop 0.2.0" "System Administration"
+.SH NAME
+setup-desktop \- install a desktop environment on an existing CitadelOS system
+.SH SYNOPSIS
+.B setup-desktop
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B setup-desktop
+is a small shell script, in the spirit of Alpine's
+.BR setup-desktop
+and FreeBSD desktop installers, that adds a desktop environment to a system
+CitadelOS has already installed.
+It presents a numbered menu for the desktop set and display manager, installs
+the packages with
+.BR cit (1)
+into the root filesystem,
+and enables the display manager as a systemd service (legacy runit images
+link it under
+.IR /etc/runit/runsvdir/default ).
+.PP
+Because every package is installed through
+.BR cit ,
+the desktop shares the same repository configuration, verification and
+registry as the rest of the system.
+Run as root, usually from a text console or over SSH on a system installed
+with the minimal profile or a custom package list.
+.SH OPTIONS
+Options are optional presets; interactive use needs no options.
+.TP
+.B \-\-list
+List the available desktop sets and their default display managers, then
+exit.
+.TP
+.BI \-\-desktop " NAME"
+Preselect a desktop set instead of showing the desktop menu:
+.BR lxqt ,
+.B xfce4
+or
+.BR openbox .
+.TP
+.BI \-\-display\-manager " NAME"
+Preselect the display manager service:
+.B sddm
+or
+.BR lightdm .
+By default LXQt and Openbox use SDDM and XFCE4 uses LightDM.
+.TP
+.B \-\-no\-service
+Do not enable a display manager service.
+.TP
+.B \-\-dry-run
+Print the exact
+.B cit install
+and service-enable commands without changing the system.
+.TP
+.BR \-y ", " \-\-noconfirm
+Skip the final confirmation prompt.  Combine with
+.B \-\-desktop
+for a non-interactive install.
+.TP
+.B \-h, \-\-help
+Show usage information.
+.SH DESKTOP SETS
+.TP
+.B lxqt
+The LXQt desktop set: LXQt with Openbox, SDDM, Firefox, kitty,
+Thunar, audio, fonts, CLI tools and applications.
+.TP
+.B xfce4
+XFCE4 with the goodies collection, terminal, PulseAudio plugin, LightDM and
+Firefox, plus audio, fonts and the common tools.
+.TP
+.B openbox
+A minimal Openbox session with tint2, lxpanel, kitty and Firefox.
+.SH INSTALLATION FLOW
+After the menu, the script batches the selected package names and runs:
+.EX
+cit install \fIPACKAGE\fR ... -y --deps full
+.EE
+for each batch.  Package groups such as
+.B xfce4
+and
+.B xfce4-goodies
+are expanded automatically.  The packages merge into
+.IR / .
+On systemd systems the display manager unit ships with the display manager
+package itself.  Legacy runit images get the companion package
+.RB ( sddm\-runit
+or
+.BR lightdm\-runit )
+and
+.B lightdm\-gtk\-greeter
+for LightDM automatically.
+.PP
+Finally the display manager is enabled with
+.BR systemctl (1):
+.EX
+systemctl enable \fIDM\fR.service
+.EE
+On legacy runit images the equivalent link is created under
+.I /etc/runit/runsvdir/default
+instead:
+.EX
+mkdir -p /etc/runit/runsvdir/default
+ln \-s /etc/runit/sv/\fIDM\fR /etc/runit/runsvdir/default/\fIDM\fR
+.EE
+An existing link is replaced; a real directory is never removed.
+Start the service immediately with
+.BR systemctl (1)
+or reboot:
+.EX
+sudo systemctl start sddm.service
+.EE
+On a legacy runit image use
+.BR sv (8)
+instead:
+.EX
+sudo sv start sddm
+.EE
+.SH EXAMPLES
+Choose a desktop from the numbered menu:
+.EX
+sudo setup-desktop
+.EE
+Install XFCE4 non-interactively and enable LightDM:
+.EX
+sudo setup-desktop --desktop xfce4 --display-manager lightdm -y
+.EE
+Inspect the generated commands:
+.EX
+setup-desktop --list
+setup-desktop --desktop lxqt --dry-run
+.EE
+.SH SEE ALSO
+.BR cit (1),
+.BR cit-installer (1),
+.BR cit-bootstrap (1),
+.BR cit-chroot (1),
+.BR cit-mk (1)

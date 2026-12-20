@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cit-mk(1) — CitadelOS</title>
+  <meta name="description" content="Repository maintenance, package manifest tools, rootfs composition and live ISO image builder.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#name">NAME</a></li>
+              <li><a href="#synopsis">SYNOPSIS</a></li>
+              <li><a href="#description">DESCRIPTION</a></li>
+              <li><a href="#commands">COMMANDS</a></li>
+              <li><a href="#files">FILES</a></li>
+              <li><a href="#examples">EXAMPLES</a></li>
+              <li><a href="#see-also">SEE ALSO</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> <a href="cit.html">Manuals</a> <span aria-hidden="true">/</span> cit-mk(1)</span>
+          </div>
+        </div>
+
+        <article class="doc-article man-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual page</p>
+            <h1>cit-mk(1)</h1>
+            <p class="handbook-lede">Repository maintenance, package manifest tools, rootfs composition and live ISO image builder.</p>
+          </header>
+
+<h2>NAME
+<span id="name"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit-mk -
+CitadelOS package and image tooling</p>
+
+<h2>SYNOPSIS
+<span id="synopsis"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-mk</b>
+<i>COMMAND</i> [<i>OPTIONS</i>]</p>
+
+<h2>DESCRIPTION
+<span id="description"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-mk</b>
+builds package metadata and composes root filesystems or
+bootable ISO images from declarative image specifications.
+It does not reimplement package builds; those remain in
+<b>cit build</b> and <b>cit</b>-x<b>sinstall</b>.</p>
+
+<h2>COMMANDS
+<span id="commands"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>manifest
+--repo</b> <i>DIR</i></p>
+
+<p style="margin-left:15%;">Rebuild CITPKG manifests (file
+lists, hashes and metadata).</p>
+
+<p style="margin-left:6%;"><b>index --repo</b>
+<i>DIR</i></p>
+
+<p style="margin-left:15%;">Generate <i>index.toml</i> from
+the packages in a repository.</p>
+
+<p style="margin-left:6%;"><b>verify --repo</b>
+<i>DIR</i></p>
+
+<p style="margin-left:15%;">Verify package integrity and
+index consistency.</p>
+
+<p style="margin-left:6%;"><b>lint --repo</b>
+<i>DIR</i></p>
+
+<p style="margin-left:15%;">Check repository policy:
+dependencies, conflicts, files and metadata.</p>
+
+<p style="margin-left:6%;"><b>iso --spec</b> <i>FILE</i>
+[<i>OPTIONS</i>]</p>
+
+<p style="margin-left:15%;">Build a rootfs or bootable ISO
+from an image spec. <i>[image] logo</i> sets the
+<b>LOGO=</b> icon name in <i>/etc/os-release</i>; matching
+icon files belong in the hicolor theme and pixmaps. <b><br>
+--spec</b> <i>FILE</i></p>
+
+<p style="margin-left:24%;">Image specification in
+TOML.</p>
+
+<p style="margin-left:15%;"><b>--check</b></p>
+
+<p style="margin-left:24%;">Resolve and validate only;
+write nothing.</p>
+
+<p style="margin-left:15%;"><b>--lock</b> <i>FILE</i></p>
+
+<p style="margin-left:24%;">Write a lockfile containing
+exact package versions and hashes.</p>
+
+<p style="margin-left:15%;"><b>--locked</b></p>
+
+<p style="margin-left:24%;">Verify resolution against the
+lockfile instead of writing one.</p>
+
+<p style="margin-left:15%;"><b>--force</b></p>
+
+<p style="margin-left:24%;">Replace an existing output
+path.</p>
+
+<p style="margin-left:15%;"><b>--output</b> <i>PATH</i></p>
+
+<p style="margin-left:24%;">Override the output path from
+the spec.</p>
+
+<p style="margin-left:15%;"><b>-j, --jobs</b> <i>N</i></p>
+
+<p style="margin-left:24%;">Number of parallel download
+jobs.</p>
+
+<h2>FILES
+<span id="files"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>cit-mk/examples/citadelos.toml</i></p>
+
+<p style="margin-left:15%;">Canonical CitadelOS 0.1 live
+ISO specification (Arch + systemd + CachyOS).</p>
+
+
+<p style="margin-left:6%;"><i>cit-mk/examples/rootfs.toml</i></p>
+
+<p style="margin-left:15%;">Installed CitadelOS target root
+specification.</p>
+
+
+<p style="margin-left:6%;"><i>cit-mk/examples/*.toml</i></p>
+
+<p style="margin-left:15%;">Additional example
+specifications and assets.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/cache/cit-mk-packages/</i></p>
+
+<p style="margin-left:15%;">Package cache shared with
+<b>cit</b>(1).</p>
+
+<h2>EXAMPLES
+<span id="examples"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit-mk manifest
+--repo ˜/Documents/CitadelOS/citadelrepo/core <br>
+cit-mk index --repo ˜/Documents/CitadelOS/citadelrepo/core
+<br>
+cit-mk verify --repo ˜/Documents/CitadelOS/citadelrepo/core
+<br>
+cit-mk lint --repo ˜/Documents/CitadelOS/citadelrepo/core
+<br>
+cit-mk iso --spec cit-mk/examples/citadelos.toml --check
+<br>
+cit-mk iso --spec cit-mk/examples/citadelos.toml --lock
+citadelos.lock</p>
+
+<h2>SEE ALSO
+<span id="see-also"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit</b>(1),
+<b>cit-bootstrap</b>(1), <b>cit-chroot</b>(1),
+<b>setup-desktop</b>(1)</p>
+<hr>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>

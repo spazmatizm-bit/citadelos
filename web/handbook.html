@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handbook — CitadelOS</title>
+  <meta name="description" content="The CitadelOS handbook: live image boot, numbered installation and dual-boot, CIT package management, tiers, source builds, hooks, images and troubleshooting.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="handbook-page">
+  <a class="skip-link" href="#handbook-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="index.html#news">News</a>
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html" aria-current="page">Handbook</a>
+        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Handbook contents">
+        <div class="handbook-sidebar-head">
+          <a href="handbook.html" class="handbook-title-link">CitadelOS Handbook</a>
+          <span class="handbook-version">v0.1</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Handbook sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">Getting started</p>
+            <ul>
+              <li><a href="#introduction">Introduction</a></li>
+              <li><a href="#live-image">Live image</a></li>
+              <li><a href="#installation">Installation</a></li>
+              <li><a href="#dualboot">Dual-boot</a></li>
+              <li><a href="#desktop">Desktop setup</a></li>
+              <li><a href="#installer-internals">Installer internals</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Using CIT</p>
+            <ul>
+              <li><a href="#using-cit">Quick start</a></li>
+              <li><a href="#commands">Commands</a></li>
+              <li><a href="#tiers">Tiers and launchers</a></li>
+              <li><a href="#alt">Installing into the host</a></li>
+              <li><a href="#source-builds">Source builds</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Configuration</p>
+            <ul>
+              <li><a href="#configuration">Repositories</a></li>
+              <li><a href="#hooks">Package hooks</a></li>
+              <li><a href="#compatibility">Native compatibility</a></li>
+              <li><a href="#launchers">Scoped launchers</a></li>
+              <li><a href="#verification">Download verification</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Building</p>
+            <ul>
+              <li><a href="#citpkg">Building packages</a></li>
+              <li><a href="#images">Images and ISOs</a></li>
+              <li><a href="#development">Development</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Reference</p>
+            <ul>
+              <li><a href="#troubleshooting">Troubleshooting</a></li>
+              <li><a href="#manuals">Manual pages</a></li>
+              <li><a href="#contributing">Community</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="handbook-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span>Handbook</span>
+          </div>
+        </div>
+
+        <article class="handbook-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Documentation</p>
+            <h1>CitadelOS Handbook</h1>
+            <p class="handbook-lede">
+              A practical guide to booting the live image, installing CitadelOS, and
+              using CIT to manage packages, tiers, source builds and system images.
+            </p>
+          </header>
+
+          <section id="introduction">
+            <h2>Introduction</h2>
+            <p>
+              CitadelOS is a general-purpose Linux distribution built on
+              <strong>Arch Linux</strong> with <strong>systemd</strong> and
+              <strong>CachyOS</strong> packages, powered by <strong>CIT</strong>, the
+              Citadel package manager. Its live image is a SquashFS root that can boot
+              from a CD-ROM, USB drive or Ventoy in UEFI or BIOS mode, then install the
+              same system to disk with the numbered <code>cit-installer</code> wizard.
+            </p>
+            <p>
+              This handbook describes the <strong>v0.1</strong> release:
+              x86_64, systemd, Linux <code>7.3.9-1-cachyos</code>
+              (<code>linux-cachyos</code>), with a live userland that reports its
+              package count through <code>cit count</code> in fastfetch.
+            </p>
+
+            <div class="callout">
+              <p class="callout-title">Default repositories</p>
+              <p>
+                A fresh CIT configuration enables Arch (<code>core</code>,
+                <code>extra</code>, <code>multilib</code>), CachyOS
+                (<code>cachyos</code>), Fedora 43, RPM Fusion (<code>free</code>,
+                <code>nonfree</code>) and the AUR and Gentoo source repositories. The
+                same set is configured in <code>/etc/cit.conf</code> inside the live
+                and installed images. It never points at a private Citadel repository.
+              </p>
+            </div>
+          </section>
+
+          <section id="live-image">
+            <h2>Live image</h2>
+            <p>
+              The live ISO is a hybrid image. Write it to a USB drive or optical medium,
+              or place it on a Ventoy drive and pick it from the Ventoy menu. Ventoy
+              normal mode, Ventoy GRUB2 mode, direct CD-ROM boot and legacy BIOS boot
+              are all supported.
+            </p>
+            <p>
+              When the live environment finishes booting, tty1 automatically logs in as
+              <code>citadel</code>, and fastfetch shows the CitadelOS emblem and a
+              <code>Packages (cit)</code> line. The serial console keeps a normal login
+              prompt. The same tools used to install the system are available from the
+              shell: <code>cit-installer</code>, <code>setup-desktop</code>,
+              <code>cit-bootstrap</code>, <code>cit-chroot</code> and <code>cit</code>.
+            </p>
+            <div class="callout">
+              <p class="callout-title">Live credentials</p>
+              <p>
+                The live user is <code>citadel</code> with password <code>0000</code>
+                (tty1 logs in automatically); <code>root</code> also uses password
+                <code>0000</code> on the serial console. Run system commands with
+                <code>sudo</code>.
+              </p>
+            </div>
+          </section>
+
+          <section id="installation">
+            <h2>Installation</h2>
+            <p>
+              The recommended way to install CitadelOS is the interactive wizard:
+            </p>
+            <pre class="code-block"><code>sudo cit-installer</code></pre>
+            <p>
+              Every choice is presented as a numbered menu. The wizard walks through
+              the target disk, firmware, installation mode (erase the disk or
+              dual-boot), filesystem and storage options, user profile, identity,
+              bootloader and optional Secure Boot enrollment. No command-line flags
+              are needed for an interactive install.
+            </p>
+            <p>
+              To walk through the same menus and print the generated commands without
+              changing a disk, add <code>--dry-run</code>:
+            </p>
+            <pre class="code-block"><code>cit-installer --dry-run</code></pre>
+
+            <h3>Storage choices</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Option</th><th>Available choices</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Firmware</td><td>UEFI or BIOS</td></tr>
+                  <tr><td>Root filesystem</td><td><code>ext4</code>, <code>btrfs</code> (with subvolumes), <code>xfs</code></td></tr>
+                  <tr><td>Encryption</td><td>LUKS2, with optional key file or passphrase</td></tr>
+                  <tr><td>LVM</td><td>Optional volume management layer</td></tr>
+                  <tr><td>Swap</td><td>None, swap file, swap partition or zram</td></tr>
+                  <tr><td>Profile</td><td><code>minimal</code>, <code>desktop</code> (KDE Plasma) or <code>custom</code></td></tr>
+                  <tr><td>Bootloader</td><td>GRUB, systemd-boot or rEFInd (UEFI)</td></tr>
+                  <tr><td>Secure Boot</td><td>Optional enrollment with <code>sbctl</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>
+              The wizard also supports optional preset flags for automation. The same
+              choices remain available non-interactively through
+              <code>cit-bootstrap</code>, for example:
+            </p>
+            <pre class="code-block"><code># Minimal encrypted UEFI system with LVM and Btrfs subvolumes
+sudo cit-bootstrap --disk /dev/nvme0n1 --uefi --encrypt --lvm \
+    --fs btrfs --btrfs-subvolumes --swap file:4096 \
+    --profile minimal --username citadel --unmount
+sudo cit-chroot --target /mnt --mount
+
+# Pacstrap-style install into an already-mounted target
+sudo cit-bootstrap --target /mnt --profile minimal
+sudo cit-chroot --target /mnt --bootloader systemd-boot</code></pre>
+          </section>
+
+          <section id="dualboot">
+            <h2>Dual-boot</h2>
+            <p>
+              Choose <strong>Install alongside an existing OS (dual-boot)</strong> in
+              the wizard's installation-mode menu. Dual-boot mode leaves every existing
+              partition and EFI loader in place and appends the new CitadelOS partitions
+              using unallocated space on the target disk.
+            </p>
+            <ul class="doc-list">
+              <li>An existing EFI system partition is detected and reused at <code>/boot/efi</code> without formatting it; one is created only when none exists.</li>
+              <li>The wizard can reuse an existing root partition or allocate a new root from free space, using all remaining space or a custom size.</li>
+              <li>Existing boot files and EFI entries are preserved. GRUB is configured with <code>os-prober</code> so the other operating system stays in the boot menu.</li>
+              <li>UEFI dual-boot requires GPT. BIOS dual-boot works on GPT or MBR and reuses an existing BIOS boot partition when present.</li>
+              <li>Dual-boot uses GRUB and does not support LUKS2, LVM or Secure Boot enrollment.</li>
+            </ul>
+            <p>
+              The same mode is available as an optional preset for dry runs and
+              scripted installs:
+            </p>
+            <pre class="code-block"><code>sudo cit-installer --dualboot --esp /dev/nvme0n1p1 --root-size 30720
+sudo cit-installer --dualboot --root-partition /dev/nvme0n1p5</code></pre>
+            <p>
+              The preflight plan can be inspected without changing storage:
+            </p>
+            <pre class="code-block"><code>cit-bootstrap --print-plan --spec cit-mk/examples/rootfs.toml \
+    --disk /dev/sda --bios</code></pre>
+          </section>
+
+          <section id="desktop">
+            <h2>Desktop setup</h2>
+            <p>
+              Installed systems ship <code>setup-desktop</code>, a small shell script in
+              the spirit of Alpine's <code>setup-desktop</code>. It adds a desktop
+              environment to a CitadelOS system that is already installed, which is
+              useful after a minimal or custom installation.
+            </p>
+            <pre class="code-block"><code>sudo setup-desktop          # numbered menu
+setup-desktop --list        # available sets
+setup-desktop --desktop lxqt --dry-run
+sudo setup-desktop --desktop xfce4 --display-manager lightdm -y</code></pre>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Desktop</th><th>Contents</th><th>Display manager</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>lxqt</code></td><td>LXQt, Openbox, Firefox, kitty, Thunar, audio, fonts and tools</td><td><code>sddm</code></td></tr>
+                  <tr><td><code>xfce4</code></td><td>XFCE4 with goodies, terminal, PulseAudio plugin and common apps</td><td><code>lightdm</code></td></tr>
+                  <tr><td><code>openbox</code></td><td>Minimal Openbox with tint2, lxpanel, kitty and Firefox</td><td><code>sddm</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The script installs the chosen packages in batches with
+              <code>cit install &lt;packages&gt; -t3 --alt -y --deps full</code> so they merge
+              into <code>/</code>, then enables the display manager with
+              <code>systemctl enable sddm.service</code> (or
+              <code>lightdm.service</code>). Start it immediately with
+              <code>sudo systemctl start sddm.service</code> or reboot. On legacy
+              runit images it falls back to the <code>-runit</code> companion package
+              and a link under <code>/etc/runit/runsvdir/default/</code>.
+            </p>
+          </section>
+
+          <section id="installer-internals">
+            <h2>Installer internals</h2>
+            <p>
+              The installer is split into two standalone programs. They communicate
+              through <code>&lt;target&gt;/etc/citstrap/install.toml</code>:
+            </p>
+            <ul class="doc-list">
+              <li><code>cit-bootstrap</code> plans and validates storage, resolves and verifies packages, downloads everything, partitions and formats the disk, extracts packages, writes <code>/etc/fstab</code> and records install state.</li>
+              <li><code>cit-chroot</code> reads that state and finishes the system: configuration, users, initramfs, bootloader, Secure Boot and systemd services.</li>
+            </ul>
+            <p>
+              Package downloads complete before the target disk is touched, so a
+              network failure cannot leave a machine wiped with no system. Unreachable
+              mirrors keep their last successful index instead of appearing empty.
+              Interrupted downloads can be resumed with <code>--resume</code>;
+              <code>--offline</code> installs from repository and package caches.
+              Logs are written to <code>/var/cache/citstrap/install.log</code> and
+              <code>chroot.log</code>.
+            </p>
+            <p>
+              Both stages share one validated install plan, so the wizard,
+              <code>--dry-run</code>, <code>--print-plan</code> and unattended installs
+              all execute the same configuration.
+            </p>
+          </section>
+
+          <section id="using-cit">
+            <h2>Using CIT</h2>
+            <p>
+              CIT keeps packages in isolated trees under <code>/citadel/</code> and
+              exposes binaries through small scoped launchers. It works across package
+              formats without needing the host's package manager.
+            </p>
+            <pre class="code-block"><code>cit search firefox
+cit install firefox
+cit list
+cit update
+cit remove firefox</code></pre>
+            <p>
+              Common flags include <code>-y</code>/<code>--noconfirm</code>,
+              <code>-t</code>/<code>--tier N</code>, <code>--alt</code>,
+              <code>-r</code>/<code>--repo NAME</code>,
+              <code>--deps none|shallow|full</code>,
+              <code>--dry-run</code> and
+              <code>--force</code>. Source installs are enabled with
+              <code>cit -x sinstall</code>.
+            </p>
+            <p>
+              CIT supports Arch (pacman), Debian (apt/deb), RPM, Void (XBPS) and
+              Alpine (APK) repositories, runs each format's native lifecycle hooks and
+              verifies downloads against repository checksums. CIT creates
+              <code>/citadel/</code> on first run and never writes to the host package
+              database.
+            </p>
+          </section>
+
+          <section id="commands">
+            <h2>Commands</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Command</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>cit search &lt;pattern&gt;</code></td><td>Search every configured repository</td></tr>
+                  <tr><td><code>cit install &lt;package&gt;...</code></td><td>Install binary packages or package groups</td></tr>
+                  <tr><td><code>cit remove &lt;package&gt;</code></td><td>Remove an installed package</td></tr>
+                  <tr><td><code>cit upgrade &lt;package&gt;</code></td><td>Upgrade one package</td></tr>
+                  <tr><td><code>cit update</code></td><td>Upgrade all installed packages</td></tr>
+                  <tr><td><code>cit list</code></td><td>List installed packages</td></tr>
+                  <tr><td><code>cit count</code></td><td>Print only the number of installed packages</td></tr>
+                  <tr><td><code>cit refresh-repos</code></td><td>Refresh repository metadata caches</td></tr>
+                  <tr><td><code>cit registry-rebuild</code></td><td>Rebuild the registry from installed trees</td></tr>
+                  <tr><td><code>cit doctor</code></td><td>Check system integrity and report problems</td></tr>
+                  <tr><td><code>cit news</code></td><td>Show recent package activity</td></tr>
+                  <tr><td><code>cit essential</code></td><td>Manage essential packages</td></tr>
+                  <tr><td><code>cit build</code></td><td>Build a <code>.citpkg</code> from a directory</td></tr>
+                  <tr><td><code>cit build-init</code></td><td>Create a new <code>.citpkg</code> template</td></tr>
+                  <tr><td><code>cit autoremove</code></td><td>Remove orphaned auto-installed dependencies</td></tr>
+                  <tr><td><code>cit clean</code></td><td>Clean package and repository caches</td></tr>
+                  <tr><td><code>cit fix</code></td><td>Repair interrupted transactions and stale state</td></tr>
+                  <tr><td><code>cit generate-conf</code></td><td>Write a default <code>~/.cit.conf</code></td></tr>
+                  <tr><td><code>cit -x sinstall</code></td><td>Experimental source build and install</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="tiers">
+            <h2>Tiers and launchers</h2>
+            <p>
+              Packages live in five tiers. Tiers 1&ndash;3 are system tiers with launchers
+              in <code>/usr/bin</code>; tiers 4&ndash;5 are per-user tiers with launchers
+              in <code>~/.local/bin</code>. Repository packages keep their suffix in the
+              launcher name, such as <code>lightdm-arch</code> or
+              <code>startxfce4-void</code>.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tier</th><th>Purpose</th><th>Normal location</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>t1</code></td><td>System (<code>/bin</code>, <code>/boot</code>, <code>/etc</code>)</td><td><code>/citadel/t1/</code></td></tr>
+                  <tr><td><code>t2</code></td><td>System services (<code>/etc</code>, <code>/var</code>)</td><td><code>/citadel/t2/</code></td></tr>
+                  <tr><td><code>t3</code></td><td>System userland (<code>/usr/bin</code>) (default)</td><td><code>/citadel/t3/</code></td></tr>
+                  <tr><td><code>t4</code></td><td>Per-user packages</td><td><code>/citadel/t4/&lt;user&gt;/</code></td></tr>
+                  <tr><td><code>t5</code></td><td>Isolated environment</td><td><code>/citadel/t5/&lt;user&gt;/</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Tier 3 is the default. Tiers 1&ndash;3 are system-wide and need root;
+              CIT asks for <code>sudo</code> automatically when needed instead of
+              aborting. Use <code>-t N</code> or <code>--tier N</code> to choose a
+              tier. Every tier gets launchers: tiers 1&ndash;3 in <code>/usr/bin</code>,
+              tiers 4&ndash;5 in <code>~/.local/bin</code>.
+            </p>
+          </section>
+
+          <section id="alt">
+            <h2>Installing into the host</h2>
+            <p>
+              Pass <code>--alt</code> to merge a package into the live filesystem
+              instead of keeping it in a private tier tree:
+            </p>
+            <pre class="code-block"><code># t3 userland package -> /usr/bin, /usr/lib, ...
+sudo cit install ripgrep -t3 --alt
+
+# t1 base package -> /, /etc, /boot, ...
+sudo cit install bash -t1 --alt
+
+# t4 user package -> ~/.local
+cit install ripgrep -t4 --alt</code></pre>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tier</th><th><code>--alt</code> destination</th><th>Root required</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>t1</code></td><td><code>/</code></td><td>yes</td></tr>
+                  <tr><td><code>t2</code></td><td><code>/</code></td><td>yes</td></tr>
+                  <tr><td><code>t3</code></td><td><code>/</code></td><td>yes</td></tr>
+                  <tr><td><code>t4</code></td><td><code>~/.local</code></td><td>no</td></tr>
+                  <tr><td><code>t5</code></td><td>not supported</td><td>&mdash;</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="doc-list">
+              <li>Every destination is checked before anything is written; a file owned by another package aborts the install.</li>
+              <li>Existing files are backed up before merging and restored if the merge fails or the package is removed.</li>
+              <li>Removal deletes only files recorded for that package and never removes <code>/</code> or <code>~/.local</code> recursively.</li>
+              <li>Alt installs are recorded in the registry and shown by <code>cit list</code> as <code>&lt;repo&gt; (alt tN)</code>.</li>
+              <li><code>cit upgrade</code> targets tier trees. To update an alt package, remove and reinstall it with <code>--alt</code>.</li>
+              <li>Backups live under <code>/citadel/backups/alt/&lt;pkg&gt;/</code> (t1&ndash;t3) or <code>~/.local/share/cit/backups/&lt;pkg&gt;/</code> (t4).</li>
+            </ul>
+          </section>
+
+          <section id="source-builds">
+            <h2>Source builds</h2>
+            <p>
+              <code>cit sinstall</code> builds a package from a recipe or source tree
+              and installs the result through the normal tier, hook, registry and
+              <code>--alt</code> machinery. It is experimental, so enable it with
+              <code>-x</code>:
+            </p>
+            <pre class="code-block"><code>cit -x sinstall ./app-misc/hello/hello-1.0.ebuild   # Gentoo ebuild
+cit -x sinstall ./PKGBUILD                          # Arch PKGBUILD
+cit -x sinstall ./hello-1.0                         # source directory
+cit -x sinstall hello                               # AUR (default source order)
+cit -x sinstall app-misc/hello --repo gentoo        # Gentoo ebuild tree
+cit -x sinstall ./PKGBUILD -t4 --alt -y             # straight into ~/.local</code></pre>
+            <p>
+              Named installs choose from the configured source repositories. If more
+              than one can provide the name, CIT shows a numbered selection;
+              <code>--repo NAME</code> selects one directly, and <code>-y</code> picks
+              the first configured source. Built packages are cached under
+              <code>/citadel/cache/source/</code> (or
+              <code>~/.cache/cit/source/</code>). <code>cit clean --all</code> removes
+              cached source artifacts.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Recipe type</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Ebuild</td><td>Runs against CIT's Portage-shaped environment and bundled eclasses; inherited eclasses, Manifest data and <code>files/</code> payloads can be fetched for named Gentoo installs. Slots, profiles, <code>emerge</code> and the full Portage solver are not supported.</td></tr>
+                  <tr><td>PKGBUILD</td><td>Runs with a makepkg-shaped environment and verifies source archives against checksum arrays. Split PKGBUILDs are not supported yet and fail explicitly.</td></tr>
+                  <tr><td>Plain source tree</td><td>Automatically detects <code>configure</code>, <code>CMakeLists.txt</code>, <code>meson.build</code>, <code>Cargo.toml</code>, <code>go.mod</code>, <code>Makefile</code> or <code>GNUmakefile</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Useful flags include <code>-t/--tier</code>, <code>--alt</code>,
+              <code>-y/--noconfirm</code>, <code>--build-dir</code>,
+              <code>--keep-build</code>, <code>-j/--jobs</code>,
+              <code>--use</code>, <code>--eclass-dir</code>, <code>--no-deps</code>,
+              <code>--prefer-source</code>, <code>--rebuild</code>,
+              <code>--cache-dir</code>, <code>--test</code> and
+              <code>--manifest</code>.
+            </p>
+          </section>
+
+          <section id="configuration">
+            <h2>Configuration</h2>
+            <p>
+              CIT reads <code>~/.cit.conf</code>. Run <code>cit generate-conf</code> to
+              write a fresh configuration with both binary and source repositories.
+              Supported binary repository types are <code>arch</code> (Arch and
+              CachyOS), <code>deb</code> (Debian/Ubuntu/Devuan), <code>rpm</code>
+              (Fedora/RHEL/RPM Fusion), <code>xbps</code> (Void) and <code>apk</code>
+              (Alpine). The live and installed images ship a configuration covering
+              Arch, CachyOS, Fedora 43, RPM Fusion, AUR and Gentoo.
+            </p>
+            <p>
+              Source repositories are declared separately and used only by
+              <code>sinstall</code>:
+            </p>
+            <pre class="code-block"><code>[source/aur]
+type = aur
+url = https://aur.archlinux.org
+enabled = 1
+
+[source/gentoo]
+type = gentoo
+url = https://gitweb.gentoo.org/repo/gentoo.git
+# Optional: use an existing local Portage tree instead of network fetches.
+# path = /var/db/repos/gentoo
+enabled = 1</code></pre>
+          </section>
+
+          <section id="hooks">
+            <h2>Package hooks</h2>
+            <p>
+              Every package format ships lifecycle scripts, and CIT runs them. Six
+              phases are supported:
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Phase</th><th>When it runs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>pre-install</code></td><td>Before a package's files are unpacked</td></tr>
+                  <tr><td><code>post-install</code></td><td>After a package is fully installed</td></tr>
+                  <tr><td><code>pre-upgrade</code></td><td>Before an installed version is replaced</td></tr>
+                  <tr><td><code>post-upgrade</code></td><td>After the replacement is complete</td></tr>
+                  <tr><td><code>pre-remove</code></td><td>Before a package's files are deleted</td></tr>
+                  <tr><td><code>post-remove</code></td><td>After the package directory is gone</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Hooks come from each format's native metadata: <code>.citpkg</code>
+              <code>hooks/&lt;phase&gt;.sh</code>; Arch <code>.INSTALL</code> and
+              declarative libalpm <code>*.hook</code> files; Debian
+              <code>preinst</code>/<code>postinst</code>/<code>prerm</code>/<code>postrm</code>
+              and <code>config</code>; Alpine scripts and triggers; Void XBPS
+              <code>INSTALL</code>/<code>REMOVE</code>; and RPM scriptlets. A failing
+              <code>pre-*</code> hook aborts the transaction, while a failing
+              <code>post-*</code> hook is reported and journaled without discarding an
+              otherwise successful install.
+            </p>
+            <p>
+              Hook output is streamed to the terminal. Scripts receive variables such
+              as <code>CIT_PKG_NAME</code>, <code>CIT_PKG_VERSION</code>,
+              <code>CIT_PKG_REPO</code>, <code>CIT_PKG_TIER</code>,
+              <code>CIT_INSTALL_DIR</code>, <code>CIT_ROOT</code> and
+              <code>CIT_HOOK_PHASE</code>. Hooks are saved with the package registry so
+              later upgrades and removals still have them.
+            </p>
+          </section>
+
+          <section id="compatibility">
+            <h2>Native compatibility</h2>
+            <p>
+              Maintainer scripts expect tools such as <code>dpkg</code>,
+              <code>pacman</code>, <code>apk</code>, <code>xbps</code> or
+              <code>rpm</code>. For the duration of one hook, CIT places small POSIX
+              shims first in <code>PATH</code>; they re-enter CIT's hidden
+              <code>__compat</code> entry point and answer from the CIT registry or
+              the host database. Nothing is installed into <code>/usr/bin</code> and
+              the host package manager is never called.
+            </p>
+            <p>
+              The compatibility layer covers query and maintenance helpers for Debian
+              tools (<code>dpkg</code>, <code>dpkg-query</code>,
+              <code>update-alternatives</code>, <code>debconf</code>,
+              <code>ucf</code>), Arch tools (<code>pacman</code>, <code>vercmp</code>,
+              <code>pacman-key</code>, <code>pacman-conf</code>), read-only queries for
+              <code>apk</code>, <code>xbps-query</code>, <code>rpm</code>,
+              <code>dnf</code>, <code>yum</code> and <code>zypper</code>, plus generic
+              helpers such as <code>ldconfig</code>, <code>update-ca-certificates</code>,
+              <code>useradd</code> and <code>getent</code>.
+            </p>
+            <p>
+              In a tier install, maintainer scripts are scoped to the package tree
+              with <code>DPKG_ROOT</code> and conservative path rewriting, so they
+              cannot write to the host <code>/</code>. <code>--alt</code> installs act
+              on the live filesystem and are not rewritten. Deliberate limitations:
+              tier installs never start host services; RPM scriptlets that embed an
+              interpreter are skipped with a warning; uncommon tool output shapes may
+              need manual adjustment.
+            </p>
+          </section>
+
+          <section id="launchers">
+            <h2>Scoped launchers</h2>
+            <p>
+              CIT never sets a session-wide <code>LD_LIBRARY_PATH</code>. Each binary is
+              exposed through a small POSIX <code>sh</code> launcher that scopes the
+              library path to that one command:
+            </p>
+            <pre class="code-block"><code>#!/bin/sh
+# Generated by CIT for firefox-120.0. Do not edit.
+# Scoped launcher: library paths apply to this command only.
+LD_LIBRARY_PATH='/citadel/t4/me/arch/core/firefox/usr/lib'
+export LD_LIBRARY_PATH
+exec '/citadel/t4/me/arch/core/firefox/usr/bin/firefox' "$@"</code></pre>
+            <p>
+              Tier 1&ndash;3 launchers are written to <code>/usr/bin</code>; tier
+              4&ndash;5 launchers go to <code>~/.local/bin</code>. Only <code>PATH</code>
+              is exported in <code>~/.citadel_env.sh</code>. Loader and toolchain
+              packages are excluded from the library search path so they cannot break
+              unrelated binaries.
+            </p>
+          </section>
+
+          <section id="verification">
+            <h2>Download verification</h2>
+            <p>
+              When a repository index publishes a checksum, CIT verifies the download
+              before unpacking. A mismatch deletes the file and aborts the install.
+              Every installed file is also hashed into the registry, packages are
+              unpacked into a staging directory before being moved into place, and a
+              failed upgrade rolls back to the previous version.
+            </p>
+          </section>
+
+          <section id="citpkg">
+            <h2>Building packages</h2>
+            <p>
+              A <code>.citpkg</code> is a zstd-compressed tar archive containing a
+              <code>CITPKG</code> manifest, a <code>data/</code> payload and optional
+              <code>hooks/</code>, <code>services/</code> and <code>mtree/</code>
+              directories.
+            </p>
+            <pre class="code-block"><code>cit build-init mypkg          # create a template
+cd mypkg
+# edit CITPKG and put files under data/
+cit build                     # -> mypkg-1.0.0.citpkg
+cit install ./mypkg-1.0.0.citpkg</code></pre>
+            <p>
+              <code>cit build --dir DIR --output FILE</code> builds another tree, and
+              <code>--manifest FILE</code> uses an external manifest. Repository
+              maintenance and image composition are handled by the separate
+              <code>cit-mk</code> tool.
+            </p>
+          </section>
+
+          <section id="images">
+            <h2>Images and ISOs</h2>
+            <p>
+              <code>cit-mk</code> builds images and live ISOs from declarative image
+              specs and native package repositories. Repository helpers include
+              manifest rebuilds, <code>index.toml</code> generation, integrity
+              verification and repository linting:
+            </p>
+            <pre class="code-block"><code>cit-mk lint --repo ~/Documents/CitadelOS/citadelrepo/core
+cit-mk iso --spec citadel.toml --check
+cit-mk iso --spec citadel.toml --lock citadel.lock
+
+# Build the one canonical CitadelOS 0.1 live ISO
+cit-mk iso --spec cit-mk/examples/citadelos.toml -j 8 --force</code></pre>
+            <p>
+              <code>cit-mk/examples/citadelos.toml</code> is the canonical single live
+              ISO spec (Arch + systemd + CachyOS, output
+              <code>out/CitadelOS-0.1-x86_64.iso</code>) and
+              <code>cit-mk/examples/rootfs.toml</code> describes the installed target
+              root. To build a custom image, copy one of those specs and edit its
+              packages, services or files. <code>cit-mk iso</code> accepts both local
+              <code>.citpkg</code> repositories and native Arch/CachyOS repositories
+              (<code>type = "arch"</code>), so an image can be built without the
+              private Citadel repository. Native packages are cached under
+              <code>/citadel/cache/cit-mk-packages</code>; image specs do not
+              reimplement package builds.
+            </p>
+          </section>
+
+          <section id="development">
+            <h2>Development</h2>
+            <p>
+              CIT and cit-mk are Rust projects and require Rust 1.82 or newer. Build
+              both tools from the repository root:
+            </p>
+            <pre class="code-block"><code>cargo build --release
+cargo build --release \
+  --manifest-path cit-mk/Cargo.toml</code></pre>
+            <p>
+              The release binaries are written to <code>target/release/</code> and
+              <code>cit-mk/target/release/</code>. Run <code>cargo fmt --all</code>,
+              <code>cargo clippy --all-targets -- -D warnings</code> and the test suite
+              before sending changes.
+            </p>
+          </section>
+
+          <section id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <ul class="doc-list">
+              <li><code>cit doctor --show</code> prints a detailed integrity report covering registry state, missing files, launcher targets and orphaned packages.</li>
+              <li><code>cit fix</code> cleans staging directories, stale hook scripts and partial downloads, and repairs a legacy global <code>LD_LIBRARY_PATH</code> in <code>~/.citadel_env.sh</code>.</li>
+              <li><code>cit registry-rebuild</code> rescans installed trees and removes stale package and file records.</li>
+              <li><code>cit clean --all</code> clears downloaded packages, repository indexes and cached source builds.</li>
+              <li>Use <code>--keep-build</code> to inspect a failed source build under <code>/tmp/cit-build/</code> or the directory given to <code>--build-dir</code>.</li>
+              <li>If a launcher cannot find a library, inspect <code>/usr/bin/&lt;command&gt;</code> (tiers 1&ndash;3) or <code>~/.local/bin/&lt;command&gt;</code> (tiers 4&ndash;5); it shows the exact scoped <code>LD_LIBRARY_PATH</code> and <code>exec</code> target.</li>
+              <li>Installer logs are at <code>/var/cache/citstrap/install.log</code> and <code>chroot.log</code>.</li>
+            </ul>
+          </section>
+
+          <section id="manuals">
+            <h2>Manual pages</h2>
+            <p>
+              The repository ships man pages, and installed systems include them under
+              <code>/usr/share/man/man1/</code>. Browse them from this site:
+            </p>
+            <ul class="manual-list">
+              <li><a href="man/index.html">All manual pages</a><span>Index of the cit(1) and cit-mk(1) references</span></li>
+              <li><a href="man/cit.html">cit(1)</a><span>Universal package manager reference</span></li>
+              <li><a href="man/cit-installer.html">cit-installer(1)</a><span>Numbered installer wizard and presets</span></li>
+              <li><a href="man/setup-desktop.html">setup-desktop(1)</a><span>Add LXQt, XFCE4 or Openbox to an installed system</span></li>
+              <li><a href="man/cit-bootstrap.html">cit-bootstrap(1)</a><span>Storage, download and extraction stage</span></li>
+              <li><a href="man/cit-chroot.html">cit-chroot(1)</a><span>Configuration, initramfs and bootloader stage</span></li>
+              <li><a href="man/cit-mk.html">cit-mk(1)</a><span>Repositories, image specs and ISO builds</span></li>
+            </ul>
+            <p>
+              The full project reference lives in the
+              <a href="readme.html">README</a>, with changes listed in the
+              <a href="changelog.html">changelog</a>.
+            </p>
+          </section>
+
+          <section id="contributing">
+            <h2>Community</h2>
+            <p>
+              CitadelOS is developed in public. Read the source, follow changes, report
+              problems or send a contribution through GitHub:
+            </p>
+            <ul class="doc-list">
+              <li><a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">CitadelOS repository</a> &mdash; source, issues and releases</li>
+              <li><a href="https://github.com/spazmatizm-bit/cit" rel="noreferrer">CIT repository</a> &mdash; universal package manager</li>
+              <li><a href="https://github.com/spazmatizm-bit/cit/issues" rel="noreferrer">Issue tracker</a> &mdash; bugs and feature requests</li>
+              <li><a href="index.html#downloads">Downloads</a> &mdash; current live image and checksum</li>
+            </ul>
+          </section>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#downloads">Downloads</a>
+        <a href="index.html#packages">Packages</a>
+        <a href="handbook.html">Handbook</a>
+        <a href="index.html#docs">Documentation</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#handbook-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

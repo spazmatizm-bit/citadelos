@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cit(1) — CitadelOS</title>
+  <meta name="description" content="The universal Linux package manager: multi-format repos, host-merged installs, source builds and compatibility shims.">
+  <meta name="theme-color" content="#181a1d">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="handbook-page doc-page">
+  <a class="skip-link" href="#doc-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="CitadelOS home">
+        <img class="brand-mark" src="../assets/logo.png" alt="" width="32" height="32">
+        <span>CitadelOS</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#news">News</a>
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../index.html#docs">Documentation</a>
+        <a href="../index.html#community">Community</a>
+        <a class="nav-github" href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="handbook-shell">
+    <div class="container handbook-layout">
+      <aside class="handbook-sidebar" id="handbook-sidebar" aria-label="Documentation contents">
+        <div class="handbook-sidebar-head">
+          <a href="../handbook.html#manuals" class="handbook-title-link">Manual pages</a>
+          <span class="handbook-version">CIT 0.2.0</span>
+        </div>
+
+        <nav class="handbook-nav" aria-label="Documentation sections">
+          <div class="handbook-group">
+            <p class="handbook-group-title">On this page</p>
+            <ul>
+              <li><a href="#name">NAME</a></li>
+              <li><a href="#synopsis">SYNOPSIS</a></li>
+              <li><a href="#description">DESCRIPTION</a></li>
+              <li><a href="#options">OPTIONS</a></li>
+              <li><a href="#commands">COMMANDS</a></li>
+              <li><a href="#host-installation">HOST INSTALLATION</a></li>
+              <li><a href="#files">FILES</a></li>
+              <li><a href="#examples">EXAMPLES</a></li>
+              <li><a href="#see-also">SEE ALSO</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Manual pages</p>
+            <ul>
+              <li><a href="cit.html">cit(1)</a></li>
+              <li><a href="cit-installer.html">cit-installer(1)</a></li>
+              <li><a href="setup-desktop.html">setup-desktop(1)</a></li>
+              <li><a href="cit-bootstrap.html">cit-bootstrap(1)</a></li>
+              <li><a href="cit-chroot.html">cit-chroot(1)</a></li>
+              <li><a href="cit-mk.html">cit-mk(1)</a></li>
+            </ul>
+          </div>
+
+          <div class="handbook-group">
+            <p class="handbook-group-title">Documentation</p>
+            <ul>
+              <li><a href="../handbook.html">Handbook</a></li>
+              <li><a href="../readme.html">CIT Reference</a></li>
+              <li><a href="../cit-mk.html">cit-mk Reference</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../man/index.html">Manual pages</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="handbook-main" id="doc-content">
+        <div class="handbook-topbar">
+          <button class="handbook-toc-toggle" type="button" aria-expanded="false" aria-controls="handbook-sidebar">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            Contents
+          </button>
+          <div class="handbook-crumb" aria-label="Breadcrumb">
+            <a href="../index.html">CitadelOS</a>
+            <span aria-hidden="true">/</span>
+            <span><a href="../index.html#docs">Documentation</a> <span aria-hidden="true">/</span> <a href="cit.html">Manuals</a> <span aria-hidden="true">/</span> cit(1)</span>
+          </div>
+        </div>
+
+        <article class="doc-article man-article">
+          <header class="handbook-intro">
+            <p class="section-kicker">Manual page</p>
+            <h1>cit(1)</h1>
+            <p class="handbook-lede">The universal Linux package manager: multi-format repos, host-merged installs, source builds and compatibility shims.</p>
+          </header>
+
+<h2>NAME
+<span id="name"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit - Citadel
+Package Manager</p>
+
+<h2>SYNOPSIS
+<span id="synopsis"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit</b>
+[<i>OPTIONS</i>] <i>COMMAND</i> [<i>ARGS</i>]</p>
+
+<h2>DESCRIPTION
+<span id="description"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit</b> is a
+universal Linux package manager. It reads Arch, Debian, RPM,
+XBPS and APK repositories, merges packages into the live
+host filesystem, and runs each format&rsquo;s native
+lifecycle hooks without relying on the host package
+manager.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The first run
+creates <i>/citadel</i>, including the package registry,
+cache, per-package metadata and backup directories. Packages
+are installed at their normal system paths. CIT keeps its
+own ownership registry and never writes to the host package
+database.</p>
+
+<h2>OPTIONS
+<span id="options"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>-x,
+--experimental</b></p>
+
+<p style="margin-left:15%;">Enable experimental commands.
+Currently this exposes <b>sinstall</b>.</p>
+
+<p style="margin-left:6%;"><b>-h, --help</b></p>
+
+<p style="margin-left:15%;">Print help.</p>
+
+<p style="margin-left:6%;"><b>-V, --version</b></p>
+
+<p style="margin-left:15%;">Print the version.</p>
+
+<h2>COMMANDS
+<span id="commands"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>search</b>
+<i>PATTERN</i></p>
+
+<p style="margin-left:15%;">Search every enabled repository
+for a package name or substring. Alias: <b>find</b>.</p>
+
+<p style="margin-left:6%;"><b>install</b> <i>PACKAGE</i>
+... [<i>OPTIONS</i>]</p>
+
+<p style="margin-left:15%;">Install one or more binary
+packages or package groups. Alias: <b>add</b>. <b><br>
+-r, --repo</b> <i>NAME</i></p>
+
+<p style="margin-left:24%;">Force a repository, for example
+<i>arch/core</i>.</p>
+
+<p style="margin-left:15%;"><b>--deps</b> <i>MODE</i></p>
+
+<p style="margin-left:24%;">Dependency mode: <b>none</b>,
+<b>shallow</b> or <b>full</b>. The default is
+<b>shallow</b>.</p>
+
+<p style="margin-left:15%;"><b>-y, --noconfirm</b></p>
+
+<p style="margin-left:24%;">Do not ask for confirmation.
+Repository and fuzzy-match prompts also use their default
+choice.</p>
+
+<p style="margin-left:15%;"><b>--dry-run</b></p>
+
+<p style="margin-left:24%;">Show what would be installed
+without changing anything.</p>
+
+<p style="margin-left:15%;"><b>-t, --tier</b> <i>N</i>,
+--alt</p>
+
+<p style="margin-left:24%;">Legacy flags accepted for
+compatibility and ignored. Packages are always merged into
+the live host filesystem.</p>
+
+<p style="margin-left:6%;"><b>remove</b> <i>PACKAGE</i>
+[<i>OPTIONS</i>]</p>
+
+<p style="margin-left:15%;">Remove an installed package.
+Aliases: <b>rm</b>, <b>uninstall</b>. <b><br>
+--force</b></p>
+
+<p style="margin-left:24%;">Remove even when dependency
+checks fail.</p>
+
+<p style="margin-left:15%;"><b>-y, --noconfirm</b></p>
+
+<p style="margin-left:24%;">Do not ask for confirmation.
+Repository and fuzzy-match prompts also use their default
+choice.</p>
+
+<p style="margin-left:15%;"><b>--no-deps</b></p>
+
+<p style="margin-left:24%;">Do not remove orphaned
+dependencies.</p>
+
+<p style="margin-left:6%;"><b>upgrade</b> <i>PACKAGE</i>
+[<i>-y</i>]</p>
+
+<p style="margin-left:15%;">Upgrade one package. Alias:
+<b>up</b>.</p>
+
+<p style="margin-left:6%;"><b>update [</b><i>-y</i>]</p>
+
+<p style="margin-left:15%;">Upgrade every installed
+package.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p><b>list</b></p></td>
+<td width="2%"></td>
+<td width="85%">
+
+
+<p>List installed packages. Alias: <b>ls</b>.</p></td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>count</b></p></td>
+<td width="2%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em">Print only the number of
+installed packages, one integer and no other output. This is
+intended for scripts and for the fastfetch command
+module.</p> </td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>refresh-repos [</b><i>-r
+NAME</i>] [<i>-f</i>]</p>
+
+<p style="margin-left:15%;">Refresh repository metadata
+caches. <b><br>
+-r, --repo</b> <i>NAME</i></p>
+
+<p style="margin-left:24%;">Refresh only one
+repository.</p>
+
+<p style="margin-left:15%;"><b>-f, --force</b></p>
+
+<p style="margin-left:24%;">Ignore cache freshness
+checks.</p>
+
+<p style="margin-left:6%;"><b>registry-rebuild</b></p>
+
+<p style="margin-left:15%;">Rebuild the package registry
+from the package trees on disk.</p>
+
+<p style="margin-left:6%;"><b>doctor
+[</b><i>--show</i>]</p>
+
+<p style="margin-left:15%;">Check system integrity and
+report problems.</p>
+
+<p style="margin-left:6%;"><b>news [</b><i>PACKAGE</i>]
+[<i>-t TIER</i>] [<i>-n LIMIT</i>]</p>
+
+<p style="margin-left:15%;">Show recent package
+activity.</p>
+
+<p style="margin-left:6%;"><b>essential</b>
+<i>ACTION</i></p>
+
+<p style="margin-left:15%;">Manage the essential-package
+set. <b><br>
+essential list</b></p>
+
+<p style="margin-left:24%;">List essential packages.</p>
+
+<p style="margin-left:15%;"><b>essential add</b>
+<i>PACKAGE</i> [<i>-t TIER</i>]</p>
+
+<p style="margin-left:24%;">Mark a package as
+essential.</p>
+
+<p style="margin-left:15%;"><b>essential remove</b>
+<i>PACKAGE</i></p>
+
+<p style="margin-left:24%;">Remove a package from the
+essential set.</p>
+
+<p style="margin-left:6%;"><b>build [</b><i>--dir DIR</i>]
+[<i>--manifest FILE</i>] [<i>-o FILE</i>]</p>
+
+<p style="margin-left:15%;">Build a <b>.citpkg</b> archive
+from a directory.</p>
+
+<p style="margin-left:6%;"><b>build-init</b>
+<i>NAME</i></p>
+
+<p style="margin-left:15%;">Create a new <b>.citpkg</b>
+template.</p>
+
+<p style="margin-left:6%;"><b>autoremove
+[</b><i>-y</i>]</p>
+
+<p style="margin-left:15%;">Remove orphaned auto-installed
+dependencies.</p>
+
+<p style="margin-left:6%;"><b>clean [</b><i>--all</i>]</p>
+
+<p style="margin-left:15%;">Clean package and repository
+caches. With <b>--all</b>, remove repository and
+source-build caches as well as downloads.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="4%">
+
+
+<p><b>fix</b></p></td>
+<td width="5%"></td>
+<td width="60%">
+
+
+<p>Repair interrupted transactions and stale state.</p></td>
+<td width="25%">
+</td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>generate-conf</b></p>
+
+<p style="margin-left:15%;">Write a default configuration
+file to <i>˜/.cit.conf</i>.</p>
+
+<p style="margin-left:6%;"><b>sinstall</b> <i>PACKAGE</i>
+[<i>OPTIONS</i>]</p>
+
+<p style="margin-left:15%;">Build and install from source.
+This command is experimental and requires <b>-x</b>.
+Aliases: <b>sinstal</b>, <b>source-install</b>. It accepts
+an ebuild, a PKGBUILD, a source directory, or a package name
+from a source repository. Run <b>cit -x sinstall --help</b>
+for the full option list.</p>
+
+<h2>HOST INSTALLATION
+<span id="host-installation"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Packages are
+extracted into a staging tree and merged into the live root
+filesystem. Every destination is checked before anything is
+written; files owned by another package abort the
+transaction, and existing files are backed up under
+<i>/citadel/backups/alt/</i>.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Removal deletes
+only the paths recorded in the registry and restores any
+backups of overwritten host files. Hooks and dependency
+metadata are stored under <i>/citadel/alt/</i>. Upgrades
+update host-merged packages in place and roll back if the
+merge fails.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Legacy packages
+from older <i>/citadel/tN</i> trees remain visible to
+<b>list</b>, <b>remove</b> and <b>doctor</b>, but new
+installs never create tier trees.</p>
+
+<h2>FILES
+<span id="files"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>˜/.cit.conf</i></p>
+
+<p style="margin-left:15%;">Repository and source
+configuration.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/registry/packages.db</i></p>
+
+<p style="margin-left:15%;">Append-only package
+registry.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/registry/files.db</i></p>
+
+<p style="margin-left:15%;">Append-only file ownership
+registry.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/registry/journal.jsonl</i></p>
+
+<p style="margin-left:15%;">Transaction journal.</p>
+
+<p style="margin-left:6%;"><i>/citadel/alt/</i></p>
+
+<p style="margin-left:15%;">Per-package hooks and
+dependency metadata.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/backups/alt/</i></p>
+
+<p style="margin-left:15%;">Backups of overwritten host
+files.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/cache/repos/</i></p>
+
+<p style="margin-left:15%;">Cached repository metadata.</p>
+
+
+<p style="margin-left:6%;"><i>/citadel/cache/cit-mk-packages/</i></p>
+
+<p style="margin-left:15%;">Package cache shared with
+<b>cit-mk</b>.</p>
+
+<h2>EXAMPLES
+<span id="examples"></span>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">cit search
+firefox <br>
+cit install firefox <br>
+cit install ripgrep <br>
+cit list <br>
+cit count <br>
+cit update <br>
+cit remove firefox <br>
+cit -x sinstall hello <br>
+cit doctor</p>
+
+<h2>SEE ALSO
+<span id="see-also"></span>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>cit-bootstrap</b>(1),
+<b>cit-chroot</b>(1), <b>cit-mk</b>(1),
+<b>fastfetch</b>(1)</p>
+<hr>
+
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="" width="28" height="28">
+        <span>CitadelOS</span>
+        <p>A modern, general-purpose Linux distribution.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html#downloads">Downloads</a>
+        <a href="../index.html#packages">Packages</a>
+        <a href="../handbook.html">Handbook</a>
+        <a href="../readme.html">CIT Reference</a>
+        <a href="https://github.com/spazmatizm-bit/CitadelOS" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>CitadelOS 0.1 · Built on Arch Linux with systemd, CachyOS and CIT.</p>
+      <p><a href="#doc-content">Back to top ↑</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>
