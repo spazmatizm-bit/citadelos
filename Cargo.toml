@@ -3,7 +3,7 @@ name = "cit"
 version = "0.2.0"
 edition = "2021"
 description = "Universal Linux package manager with native-format compatibility and source builds"
-repository = "https://github.com/spazmatizm-bit/cit"
+repository = "https://github.com/spazmatizm-bit/citadelos"
 readme = "README.md"
 rust-version = "1.82"
 

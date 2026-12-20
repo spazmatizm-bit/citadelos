@@ -37,6 +37,6 @@ python3 web/tools/build_docs.py
 ```
 
 The site is plain HTML/CSS/JS and can be hosted from any static file host.
-If publishing only the `web/` directory, update the relative links that point
-at `../out/`, `../README.md`, `../CHANGELOG.md` and `../man/` to their public
-URLs.
+The homepage downloads the ISO from the GitHub release asset, so it works
+when only `web/` is published. The `Deploy website` GitHub Actions workflow
+publishes `web/` to GitHub Pages on every push to `main`.

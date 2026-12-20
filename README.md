@@ -31,7 +31,7 @@ Current version: **0.2.0**.
 ### Prebuilt binary
 
 ```sh
-curl -L https://github.com/spazmatizm-bit/cit/releases/latest/download/cit -o cit
+curl -L https://github.com/spazmatizm-bit/citadelos/releases/latest/download/cit -o cit
 chmod +x cit
 sudo mv cit /usr/local/bin/
 ```
@@ -131,7 +131,7 @@ The static CitadelOS website lives under `web/`: `index.html` is the homepage
 and `handbook.html` is the Void-style guide. Documentation pages are rendered
 to HTML (`readme.html`, `cit-mk.html`, `changelog.html`, `man/*.html`) so they
 display with the site theme instead of raw Markdown or roff text. Preview from
-the repository root so relative links to the ISO and assets resolve:
+the repository root (the ISO download button points at the GitHub release):
 
 ```sh
 python3 -m http.server 8000
